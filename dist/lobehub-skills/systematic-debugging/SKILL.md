@@ -1,10 +1,10 @@
 ---
 name: "systematic-debugging"
 description: "遇到任何 bug、测试失败或异常行为时，先按四阶段（定位→分析→假设→修复）系统化调试，再提修复方案，而非猜测乱改。关键词：调试、debug、排查 bug、测试失败、根因分析、定位问题。"
-version: "1.0.0+lobe.2026-10-17"
+version: "1.9.1+lobe.2026-12-01"
 license: "MIT"
 ---
-<!-- 自动生成，勿手改。由 tools/lobehub-adapter/generate.mjs 于 2026-10-17 从 superpowers-zh@62f4358 生成。
+<!-- 自动生成，勿手改。由 tools/lobehub-adapter/generate.mjs 于 2026-12-01 从 superpowers-zh@0bec1f1 生成。
      要改内容请改上游 skills/ 或 overrides.json 后重新生成。 -->
 # 系统化调试
 
@@ -91,11 +91,11 @@ license: "MIT"
    ```bash
    # 第 1 层：工作流
    echo "=== Secrets available in workflow: ==="
-   echo "IDENTITY: ${IDENTITY:+SET}${IDENTITY:-UNSET}"
+   echo "IDENTITY: $([ -n "${IDENTITY:-}" ] && echo SET || echo UNSET)"
 
    # 第 2 层：构建脚本
    echo "=== Env vars in build script: ==="
-   env | grep IDENTITY || echo "IDENTITY not in environment"
+   printenv IDENTITY >/dev/null 2>&1 && echo "IDENTITY in environment" || echo "IDENTITY not in environment"
 
    # 第 3 层：签名脚本
    echo "=== Keychain state: ==="

@@ -1,10 +1,10 @@
 ---
 name: "requesting-code-review"
 description: "完成任务、实现重要功能或合并前，主动派遣审查 agent 检查代码质量、安全与正确性。关键词：请求代码审查、发起 review、合并前检查、派审查 agent、code review。"
-version: "1.0.0+lobe.2026-10-17"
+version: "1.9.1+lobe.2026-12-01"
 license: "MIT"
 ---
-<!-- 自动生成，勿手改。由 tools/lobehub-adapter/generate.mjs 于 2026-10-17 从 superpowers-zh@62f4358 生成。
+<!-- 自动生成，勿手改。由 tools/lobehub-adapter/generate.mjs 于 2026-12-01 从 superpowers-zh@0bec1f1 生成。
      要改内容请改上游 skills/ 或 overrides.json 后重新生成。 -->
 # 请求代码审查
 
@@ -55,7 +55,7 @@ HEAD_SHA=$(git rev-parse HEAD)
 
 你：让我在继续之前请求代码审查。
 
-BASE_SHA=$(git log --oneline | grep "Task 1" | head -1 | awk '{print $1}')
+BASE_SHA=$(git log --oneline | grep "Task 1" | head -1 | cut -d' ' -f1)
 HEAD_SHA=$(git rev-parse HEAD)
 
 [派遣代码审查子代理]

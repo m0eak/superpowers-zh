@@ -1,10 +1,10 @@
 ---
 name: "chinese-code-review"
 description: "中文代码审查话术与规范——分级标注（必须修复/建议修改/仅供参考）、中英混排注释、国内团队反模式应对。关键词：代码审查、code review、评审、review 话术、中文规范、分级标注、PR 审查。"
-version: "1.0.0+lobe.2026-10-17"
+version: "1.9.1+lobe.2026-12-01"
 license: "MIT"
 ---
-<!-- 自动生成，勿手改。由 tools/lobehub-adapter/generate.mjs 于 2026-10-17 从 superpowers-zh@62f4358 生成。
+<!-- 自动生成，勿手改。由 tools/lobehub-adapter/generate.mjs 于 2026-12-01 从 superpowers-zh@0bec1f1 生成。
      要改内容请改上游 skills/ 或 overrides.json 后重新生成。 -->
 # 中文代码审查规范
 
@@ -56,7 +56,7 @@ license: "MIT"
 原因：攻击者可以通过 name 参数注入 `'; DROP TABLE users; --`。
 
 建议：使用参数化查询：
-  db.query('SELECT * FROM users WHERE name = $1', [name])
+  db.query('SELECT * FROM users WHERE name = ?', [name])
 
 参考：https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html
 ```
