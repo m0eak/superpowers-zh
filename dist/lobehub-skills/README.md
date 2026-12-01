@@ -20,7 +20,7 @@ https://github.com/m0eak/superpowers-zh/blob/main/dist/lobehub-skills/SKILL.md
 https://github.com/m0eak/superpowers-zh/blob/main/dist/lobehub-skills/<name>/SKILL.md
 ```
 
-生成时间：2026-12-01  来源：superpowers-zh@0bec1f1  共 21 个。
+生成时间：2026-12-01  来源：superpowers-zh@61ceb6a  共 21 个。
 
 | skill | version | 资源 |
 |---|---|---|

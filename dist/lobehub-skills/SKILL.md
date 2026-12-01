@@ -5,7 +5,7 @@ version: "1.0.0+lobe.2026-12-01"
 license: "MIT"
 ---
 
-<!-- 自动生成，勿手改。由 tools/lobehub-adapter/generate.mjs 于 2026-12-01 从 superpowers-zh@0bec1f1 生成。 -->
+<!-- 自动生成，勿手改。由 tools/lobehub-adapter/generate.mjs 于 2026-12-01 从 superpowers-zh@61ceb6a 生成。 -->
 
 # Superpowers 方法论合集（20 合一入口）
 
@@ -47,4 +47,4 @@ license: "MIT"
 
 ## 版本
 
-上游 superpowers-zh@0bec1f1，生成于 2026-12-01。子技能各自的版本与 contentHash 见 `../manifest.json`。
+上游 superpowers-zh@61ceb6a，生成于 2026-12-01。子技能各自的版本与 contentHash 见 `../manifest.json`。
