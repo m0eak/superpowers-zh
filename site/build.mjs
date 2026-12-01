@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // superpowers-zh 官网生成器 —— 零依赖。
-// 服务端生成中/英两套静态页 + 每个 skill 的详情(操作文档)页。
+// 服务端生成简体/英文/繁体三套静态页 + 每个 skill 的详情(操作文档)页。
 // skill 卡片与详情正文均直接读取 ../skills/*/SKILL.md，与源文件同步、不漂移。
 
 import {
@@ -48,7 +48,7 @@ function lastCommitDate(paths) {
 // release notes 解析，再与 package.json 交叉校验，两边漂了就构建失败。
 function latestRelease() {
   const md = readFileSync(join(ROOT, 'RELEASE-NOTES.zh.md'), 'utf8');
-  const m = md.match(/^## v(\d+\.\d+\.\d+)\s*\(([\d-]+)\)/m);
+  const m = md.match(/^## v(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?)\s*\(([\d-]+)\)/m);
   if (!m) throw new Error('RELEASE-NOTES.zh.md 里找不到形如「## v1.2.3 (2026-01-01)」的最新条目');
   return { version: m[1], date: m[2] };
 }
@@ -57,8 +57,23 @@ if (LATEST.version !== PKG.version) {
   throw new Error(`版本漂移：package.json 是 ${PKG.version}，RELEASE-NOTES.zh.md 最新条目是 v${LATEST.version} —— 发版时漏改了一边`);
 }
 
-// 本版需要重装的工具（三语共用；产品名不翻译）。改这里时同步改 release notes 正文。
-const REINSTALL_TOOLS = ['Claude Code 插件市场安装', 'Crush（Windows）'];
+// 首页发布提示条：一句话说清"这一版谁该更新、为什么"，内容摘自 release notes 该版本条目。
+// version 必须等于 release notes 最新条目：版本号是自动读的，文案却要手写 ——
+// v1.7.13、v1.7.14 发版时都没改，站上一直挂着 v1.7.12 的「技能之间互相调用会失败」。
+const RELEASE_BANNER = LATEST.version.includes('-') ? {
+  version: LATEST.version,
+  zh: '预览版：用于验证上游同步及安装修复，原生工具验收尚未全部完成。正式用户请继续使用 latest。查看验证范围',
+  en: 'Preview release for upstream sync and installer validation. Native harness acceptance remains incomplete; use latest for the stable release. Read the verification scope',
+  zht: '預覽版：用於驗證上游同步及安裝修復，原生工具驗收尚未全部完成。正式使用者請繼續使用 latest。檢視驗證範圍',
+} : {
+  version: '1.9.1',
+  zh: 'v1.9.1 同步上游 v7.0.2，修复技能版本、安装卸载保护与任务脚本；服务器及 Windows CI 已验证，新增原生渠道仍待真实会话验收。查看更新说明',
+  en: 'v1.9.1 syncs upstream v7.0.2 and fixes skill versioning, installer protection and task scripts. Server and Windows CI verified; new native channels still await session acceptance. Read the release notes',
+  zht: 'v1.9.1 同步上游 v7.0.2，修復技能版本、安裝解除安裝保護與任務腳本；伺服器及 Windows CI 已驗證，新增原生渠道仍待真實會話驗收。檢視更新說明',
+};
+if (RELEASE_BANNER.version !== LATEST.version) {
+  throw new Error(`首页发布提示条还是 v${RELEASE_BANNER.version} 的文案，release notes 最新是 v${LATEST.version} —— 发版时更新 site/build.mjs 的 RELEASE_BANNER`);
+}
 
 // 页脚二维码的真实像素尺寸，构建时从文件读取（见 imageSize 的注释）
 const QR = {
@@ -118,7 +133,7 @@ function parseFrontmatter(md) {
 // ---- skill 展示元数据：中/英标题 + 英文简介 + 分组 ----
 const SKILL_META = {
   'using-superpowers':            { group: 'meta',    title: '使用 Superpowers · 引导', titleEn: 'Using Superpowers · Bootstrap', descEn: 'The bootstrap skill — establishes how to discover and invoke skills at the start of every conversation.' },
-  'brainstorming':                { group: 'flow',    title: '头脑风暴',           titleEn: 'Brainstorming',            descEn: 'Explore intent, requirements and design before any creative work — feature, component or behavior change.' },
+  'brainstorming':                { group: 'flow',    title: '头脑风暴',           titleEn: 'Brainstorming',            descEn: 'Find out what your human partner actually wants, and why, before building anything — features, behavior changes, or new work outside software.' },
   'writing-plans':                { group: 'flow',    title: '编写实现计划',       titleEn: 'Writing Plans',            descEn: 'Turn a spec into a step-by-step implementation plan before writing any code.' },
   'executing-plans':              { group: 'flow',    title: '执行计划',           titleEn: 'Executing Plans',          descEn: 'Execute a plan yourself in the current session — inline, with a ledger and one final review.' },
   'subagent-driven-development':  { group: 'flow',    title: '子代理驱动开发',     titleEn: 'Subagent-Driven Dev',      descEn: 'Run a plan of independent tasks within the current session via subagents.' },
@@ -141,13 +156,13 @@ const SKILL_META = {
 };
 
 const GROUPS = [
-  { id: 'all',     zh: '全部',          en: 'All' },
-  { id: 'flow',    zh: '工作流程',      en: 'Workflow' },
-  { id: 'quality', zh: '质量 · 测试 · 调试', en: 'Quality' },
-  { id: 'review',  zh: '代码审查',      en: 'Code Review' },
-  { id: 'git',     zh: 'Git · 分支',    en: 'Git' },
-  { id: 'meta',    zh: '元 · 构建',     en: 'Meta' },
-  { id: 'china',   zh: '🇨🇳 中国原创',  en: '🇨🇳 China-native' },
+  { id: 'all',     zh: '全部',          en: 'All', zht: '全部' },
+  { id: 'flow',    zh: '工作流程',      en: 'Workflow', zht: '工作流程' },
+  { id: 'quality', zh: '质量 · 测试 · 调试', en: 'Quality', zht: '品質 · 測試 · 除錯' },
+  { id: 'review',  zh: '代码审查',      en: 'Code Review', zht: '程式碼審查' },
+  { id: 'git',     zh: 'Git · 分支',    en: 'Git', zht: 'Git · 分支' },
+  { id: 'meta',    zh: '元 · 构建',     en: 'Meta', zht: '元 · 建構' },
+  { id: 'china',   zh: '🇨🇳 中国原创',  en: '🇨🇳 China-native', zht: '🇨🇳 中國原創' },
 ];
 
 // ---- 支持的工具（与 bin/superpowers-zh.js 的 TARGETS 对齐） ----
@@ -233,6 +248,39 @@ const SPONSORS = [
     },
   },
   {
+  "tier": "standard",
+  "img": "apixo-ai-zh.jpg",
+  "w": 450,
+  "h": 250,
+  "logo": "apixo-ai-en.jpg",
+  "url": "https://apixo.ai/?utm_source=github&utm_medium=sponsorship&utm_campaign=github_readme&utm_content=jnmetacode_superpowers-zh",
+  "name": {
+    "zh": "APIXO",
+    "en": "APIXO",
+    "zht": "APIXO"
+  },
+  "alt": {
+    "zh": "APIXO：AI 图片与视频创作｜黑五特惠",
+    "en": "APIXO: AI Image & Video Creation | Black Friday Deals",
+    "zht": "APIXO：AI 圖片與影片創作｜黑五特惠"
+  },
+  "desc": {
+    "zh": "感谢 APIXO 赞助本项目！无需编程，在 APIXO 网页端即可生成 AI 图片与视频，也可通过 API 接入自己的应用与自动化工作流。黑五期间，seedream5.5仅 $0.014/张，原价 $0.02/张，限时 7 折。指定模型与规格较活动页列示的市场参考价最高省 66%，优惠自动生效，无需优惠码。活动截至北京时间 2026 年 12 月 31 日 23:59。",
+    "en": "Thanks to APIXO for sponsoring this project! Create AI images and videos in your browser with no coding required, or use the API to connect your apps and automated workflows. For Black Friday, seedream5.5 is just $0.014/image, down from $0.02—30% off. Selected models and specifications are up to 66% below the market reference prices listed on the campaign page. Discounts apply automatically; no promo code needed. Ends December 31, 2026 at 7:59 AM Pacific Time.",
+    "zht": "感謝 APIXO 贊助本專案！無需編程，在 APIXO 網頁端即可生成 AI 圖片與影片，也可透過 API 接入自己的應用與自動化工作流程。黑五期間，seedream5.5僅 $0.014/張，原價 $0.02/張，限時 7 折。指定模型與規格較活動頁列示的市場參考價最高省 66%，優惠自動生效，無需優惠碼。活動截至北京時間 2026 年 12 月 31 日 23:59。"
+  },
+  "perk": {
+    "zh": "优惠自动生效，无需优惠码",
+    "en": "Discounts apply automatically; no promo code needed",
+    "zht": "優惠自動生效，無需優惠碼"
+  },
+  "perkShort": {
+    "zh": "Seedream 5.5（1K）$0.014/张",
+    "en": "Seedream 5.5 (1K) $0.014/image",
+    "zht": "Seedream 5.5（1K）$0.014/張"
+  }
+},
+  {
     tier: 'standard',
     img: '88api.jpg', w: 1254, h: 1254, code: '',
     logo: '88api.jpg',
@@ -294,34 +342,6 @@ const SPONSORS = [
   },
   {
     tier: 'standard',
-    code: '',
-    logo: 'logo-sidrune-ai.png',
-    url: 'https://sidrune.ai/register?source=github&campaign=superpowers&promo=superpowers&aff=RQHWKAMQLX2S',
-    name: { zh: 'Sidrune AI', en: 'Sidrune AI', zht: 'Sidrune AI' },
-    tagline: {
-      zh: '一个入口，接入并管理全球主流 AI 模型',
-      en: 'One entry point to access and manage the world’s mainstream AI models',
-      zht: '一個入口，接入並管理全球主流 AI 模型',
-    },
-    alt: {
-      zh: 'Sidrune AI —— 一个入口，接入并管理全球主流 AI 模型',
-      en: 'Sidrune AI — one entry point to access and manage the world’s mainstream AI models',
-      zht: 'Sidrune AI —— 一個入口，接入並管理全球主流 AI 模型',
-    },
-    desc: {
-      zh: '面向个人开发者、技术团队与企业，通过统一 API 接入并管理全球主流 AI 模型；通过多线路动态调度提升可用性，模型表现、响应时间与费用透明可查。根据不同模型与线路，API 调用成本较官方或基准价格可降低 40%—98%。',
-      en: 'For individual developers, engineering teams and enterprises: access and manage the world’s mainstream AI models through one unified API. Multi-route dynamic scheduling improves availability, with transparent model performance, latency and cost. Depending on the model and route, API costs can be 40%–98% lower than official or benchmark pricing.',
-      zht: '面向個人開發者、技術團隊與企業，透過統一 API 接入並管理全球主流 AI 模型；透過多線路動態調度提升可用性，模型表現、回應時間與費用透明可查。依不同模型與線路，API 呼叫成本較官方或基準價格可降低 40%—98%。',
-    },
-    perk: {
-      zh: '🎁 通过本页链接注册即可获得 $3 API 额度',
-      en: '🎁 Sign up via this link to get $3 in API credit',
-      zht: '🎁 透過本頁連結註冊即可獲得 $3 API 額度',
-    },
-    perkShort: { zh: '注册即得 $3 API 额度', en: '$3 API credit on sign-up', zht: '註冊即得 $3 API 額度' },
-  },
-  {
-    tier: 'standard',
     img: 'volcengine.png', w: 840, h: 200, code: '',
     logo: 'logo-volcengine-icon.png',
     url: 'https://www.volcengine.com/activity/ai618?utm_source=OWO&utm_medium=devrel-1&utm_campaign=hw&utm_term=superpowers-zh&utm_content=hw',
@@ -347,33 +367,6 @@ const SPONSORS = [
       zht: '🎁 註冊免費領 2500w Token，立即前往火山引擎活動頁面',
     },
     perkShort: { zh: '注册免费领 2500w Token', en: '25M free tokens on sign-up', zht: '註冊免費領 2500w Token' },
-  },
-  {
-    tier: 'standard',
-    img: 'infistar.jpg', w: 1269, h: 337, code: '',
-    logo: 'logo-infistar-icon.png',
-    url: 'https://www.infistar.cc/register?aff=PDVTM2VS&ref_source=link',
-    name: { zh: 'Infistar.cc 无限星河', en: 'Infistar.cc', zht: 'Infistar.cc 無限星河' },
-    alt: {
-      zh: 'Infistar.cc 无限星河 —— 全模型 API 服务，一个 API Key 接入 Claude、ChatGPT、Gemini、Kimi、GLM、DeepSeek，价格低至官方渠道 1 折',
-      en: 'Infistar.cc — all-model API service: one API key for Claude, ChatGPT, Gemini, Kimi, GLM and DeepSeek, from 10% of official pricing',
-      zht: 'Infistar.cc 無限星河 —— 全模型 API 服務，一個 API Key 接入 Claude、ChatGPT、Gemini、Kimi、GLM、DeepSeek，價格低至官方渠道 1 折',
-    },
-    desc: {
-      zh: '提供高可用模型通道与多节点冗余，一个 API Key 接入 Claude、ChatGPT、Gemini、Kimi、GLM、DeepSeek 等模型，价格低至官方渠道 1 折；适配 Claude Code、Codex、Cursor、Windsurf、Kiro 等 AI 编程工具。',
-      en: 'High-availability model channels with multi-node redundancy. One API key provides access to Claude, ChatGPT, Gemini, Kimi, GLM, DeepSeek and more from 10% of official pricing, with support for Claude Code, Codex, Cursor, Windsurf and Kiro.',
-      zht: '提供高可用模型通道與多節點冗餘，一個 API Key 接入 Claude、ChatGPT、Gemini、Kimi、GLM、DeepSeek 等模型，價格低至官方渠道 1 折；適配 Claude Code、Codex、Cursor、Windsurf、Kiro 等 AI 編程工具。',
-    },
-    perk: {
-      zh: '🎁 通过本页链接注册并完成首次调用，即可领取 5 美元等值测试额度',
-      en: '🎁 Sign up via this link and make your first call to claim $5 in test credit',
-      zht: '🎁 透過本頁連結註冊並完成首次呼叫，即可領取 5 美元等值測試額度',
-    },
-    perkShort: {
-      zh: '注册并完成首次调用领 5 美元等值测试额度',
-      en: '$5 test credit after your first call',
-      zht: '註冊並完成首次呼叫領 5 美元等值測試額度',
-    },
   },
 ];
 
@@ -426,17 +419,16 @@ const T = {
   zh: {
     htmlLang: 'zh-CN',
     title: 'superpowers-zh · AI 编程超能力中文增强版',
-    desc: 'superpowers（250k+ ⭐）完整汉化 + 4 个中国原创 skills，一条 npx 命令为 26 款 AI 编程工具装上系统化工作方法论。',
+    desc: 'superpowers（300k+ ⭐）完整汉化 + {cnCount} 个中国原创 skills，一条 npx 命令为 {toolCount} 款 AI 编程工具装上系统化工作方法论。',
     nav: { why: '特性', install: '安装', skills: 'Skills', tools: '支持工具', faq: 'FAQ', sponsors: '赞助商', learn: '学习 ↗', github: 'GitHub ↗' },
-    heroBadge: 'superpowers 250k+ ⭐ · 完整汉化 + 中国原创',
+    heroBadge: 'superpowers 300k+ ⭐ · 完整汉化 + 中国原创',
     heroH1: '给你的 AI 编程工具<br>装上<span class="grad">真正会干活</span>的超能力',
     heroLead: '{n} 个经过实战验证的工作方法论 skill —— 从头脑风暴到 TDD，从系统化调试到代码审查。<br>一条命令，自动识别项目里的工具并安装。',
     heroBtn1: '查看安装命令', heroBtn2: 'GitHub 源码',
     stats: ['Skills', '中国原创', '支持工具', '当前版本'],
     skipToMain: '跳到主要内容',
-    ogAlt: 'superpowers-zh —— AI 编程超能力中文增强版，一条 npx 命令为 26 款 AI 编程工具装上系统化工作方法论',
+    ogAlt: 'superpowers-zh —— AI 编程超能力中文增强版，一条 npx 命令为 {toolCount} 款 AI 编程工具装上系统化工作方法论',
     ogLocale: 'zh_CN',
-    releaseNote: '{tools} 的用户请更新 —— 此前版本里技能之间互相调用会失败。查看完整更新说明',
     toolDocHint: '{name} 的专属安装指南',
     whyTitle: '为什么选择 superpowers-zh？',
     whySub: '不是又一套提示词模板 —— 是让 AI 真正按工程方法干活的系统化能力。',
@@ -445,7 +437,7 @@ const T = {
     cmpTitle: '装上之后，AI 不再"上来就写"',
     cmpBad: '❌ 没装', cmpGood: '✅ 装了 superpowers-zh',
     cmpBadPre: '你：给用户模块加个批量导出功能\nAI：好的，我来实现……（直接开写）\n    export async function exportUsers() { … }\n你：等等，格式不对，没分页，\n    大数据量会 OOM……',
-    cmpGoodPre: '你：给用户模块加个批量导出功能\nAI：先理清需求 —— 导出格式？数据量级？\n    要分页/流式吗？要权限校验吗？\n    （触发 brainstorming）\n    → 写计划 → TDD → 验证 → 审查',
+    cmpGoodPre: '你：给用户模块加个批量导出功能\nAI：（触发 brainstorming）先问一句：\n    上次要导出用户数据，是谁、拿去做什么？\n你：运营每周导一次，几十万行，给 BI 用\nAI：我复述一下理解，你确认了再动手\n    → 写计划 → TDD → 验证 → 审查',
     instTitle: '选你的工具，拿到安装命令',
     instSub: '大多数工具 <code>npx superpowers-zh</code> 会自动识别项目目录并安装；识别不出的用 <code>--tool</code> 指定。',
     instLabel: '我用的是',
@@ -459,7 +451,7 @@ const T = {
     skDetail: '查看文档 →',
     tagCn: '中国原创',
     ucTitle: '典型使用场景', ucSub: '每个场景背后都是一组协同工作的 skill。',
-    toolsTitle: '一套 skill，26 款工具通用', toolsSub: '换工具不用换习惯，方法论跟着你走。',
+    toolsTitle: '一套 skill，{toolCount} 款工具通用', toolsSub: '换工具不用换习惯，方法论跟着你走。',
     faqTitle: '常见问题',
     sponsorCta: '了解详情 ↗',
     sponsorNote: '以上为赞助商推广链接。',
@@ -501,7 +493,7 @@ const T = {
       benefits: [
         { icon: '📖', t: 'GitHub README 展位', d: '在简体 / 繁体两版 README 顶部展示 banner + 介绍文案，覆盖 GitHub 上的全部访客。' },
         { icon: '🌐', t: '官网赞助商页展示', d: '官网赞助商页展示，导航栏常驻入口，中文 / EN / 繁體三语站点全部覆盖。' },
-        { icon: '🎯', t: '精准开发者受众', d: '本项目用户是正在用 Claude Code / Cursor / Codex 等 26 款 AI 编程工具的开发者 —— 模型与 API 服务的直接买家。' },
+        { icon: '🎯', t: '精准开发者受众', d: '本项目用户是正在用 Claude Code / Cursor / Codex 等 {toolCount} 款 AI 编程工具的开发者 —— 模型与 API 服务的直接买家。' },
         { icon: '🎁', t: '专属优惠码展示', d: '你的专属优惠码 / 福利会在赞助商页的「福利汇总」表里单独列出，方便用户直接使用。' },
       ],
       ctaTitle: '想出现在这里？',
@@ -529,11 +521,11 @@ const T = {
     detailInstall: '安装此 skill',
     detailSource: '在 GitHub 查看源文件 ↗',
     features: [
-      { icon: '🧠', t: '21 个实战方法论', d: '不是 prompt 模板，是经过跨会话对抗式压力测试调优的工作方法论 —— 从头脑风暴到 TDD、调试、代码审查。' },
-      { icon: '🔌', t: '26 款工具通用', d: '一套 skill，Claude Code / Cursor / Codex / Gemini CLI / Windsurf… 全适配，换工具不用换习惯。' },
+      { icon: '🧠', t: '{n} 个实战方法论', d: '不是 prompt 模板，是经过跨会话对抗式压力测试调优的工作方法论 —— 从头脑风暴到 TDD、调试、代码审查。' },
+      { icon: '🔌', t: '{toolCount} 款工具通用', d: '一套 skill，Claude Code / Cursor / Codex / Gemini CLI / Windsurf… 全适配，换工具不用换习惯。' },
       { icon: '⚡', t: '一条命令安装', d: 'npx superpowers-zh 自动识别项目里用的是哪款工具并安装，零配置，装完重启即生效。' },
       { icon: '🇨🇳', t: '中国原创 Skills', d: '中文代码审查话术、中文提交规范、中文文档排版、国内 Git 平台（Gitee/Coding/极狐）配置 —— 上游没有。' },
-      { icon: '📖', t: '完整汉化上游', d: '同步 obra/superpowers（250k+ ⭐），核心 skill 全部中文母语化，不是机翻，是逐条校准。' },
+      { icon: '📖', t: '完整汉化上游', d: '同步 obra/superpowers（300k+ ⭐），核心 skill 全部中文母语化，不是机翻，是逐条校准。' },
       { icon: '🔓', t: '零依赖 · MIT 开源', d: '纯 Markdown skill，不引入任何外部依赖、不联网、不上传代码，按需触发零运行时开销。' },
     ],
     pipeline: [
@@ -552,28 +544,28 @@ const T = {
     ],
     faq: [
       { q: 'superpowers-zh 是免费的吗？', a: '完全免费。MIT 协议开源，永久免费，不含任何付费墙或订阅。' },
-      { q: '支持哪些 AI 编程工具？', a: '共 26 款：Claude Code、Cursor、Windsurf、Codex CLI、Gemini CLI、Kiro、Trae、Qoder、CodeBuddy（腾讯）、CodeArts（华为云码道）、Aider、OpenCode、Qwen Code、Antigravity、DeerFlow、VS Code(Copilot)、Copilot CLI、Hermes Agent、Claw Code、OpenClaw、Cline、Kilo Code、Crush、ZCode（智谱）、DeepSeek Harness、Reasonix。' },
-      { q: 'superpowers-zh 有哪些独特价值？', a: '一套完整中文化的系统工作方法论：从头脑风暴、规划、TDD 到调试、代码审查，每个 skill 都是实战验证的工作流；并叠加 4 个面向中国开发者的原创 skill（中文代码审查 / Git 工作流 / 文档规范 / 提交规范），适配 26 款 AI 编程工具。MIT 协议开源，永久免费。' },
-      { q: '安装后怎么生效？', a: 'npx 会把 skill 文件装到你项目对应工具的目录（如 .claude/skills/），重启 AI 工具后，它会在恰当时机自动触发相应 skill —— 无需你每次手动调用。' },
+      { q: '支持哪些 AI 编程工具？', a: '共 {toolCount} 款：Claude Code、Cursor、Windsurf、Codex CLI、Gemini CLI、Kiro、Trae、Qoder、CodeBuddy（腾讯）、CodeArts（华为云码道）、Aider、OpenCode、Qwen Code、Antigravity、DeerFlow、VS Code(Copilot)、Copilot CLI、Hermes Agent、Claw Code、OpenClaw、Cline、Kilo Code、Crush、ZCode（智谱）、DeepSeek Harness、Reasonix。' },
+      { q: 'superpowers-zh 有哪些独特价值？', a: '一套完整中文化的系统工作方法论：从头脑风暴、规划、TDD 到调试、代码审查，每个 skill 都是实战验证的工作流；并叠加 {cnCount} 个面向中国开发者的原创 skill（中文代码审查 / Git 工作流 / 文档规范 / 提交规范），适配 {toolCount} 款 AI 编程工具。MIT 协议开源，永久免费。' },
+      { q: '安装后怎么生效？怎么确认装好了？', a: '重启 AI 工具，开一个新会话。npx 会把 skill 和引导文件装进工具对应的目录（如 .claude/skills/），工具启动时加载引导，之后会在恰当时机自动触发相应 skill，无需你每次手动调用。确认方法：在新会话里说「我想做个记账小程序」，装好的话它会先问你问题、弄清你想要什么，而不是直接开始写代码。' },
       { q: '能一次装好、所有项目都用吗？（全局安装）', a: '能。npx superpowers-zh --global 装到工具的用户级目录（如 ~/.claude/skills），所有项目自动共享，更新时只需重装一次。项目级优先、全局兜底，二者可共存。支持全局的工具（15 款，均为各工具文档确认的加载路径）：Claude Code / Codex CLI / Qoder / Windsurf / Qwen Code / OpenClaw / OpenCode / Hermes Agent / CodeBuddy / CodeArts / Crush / ZCode / DeepSeek Harness / Reasonix / TRAE CN；其余工具（含 Gemini / Antigravity，有各自专属全局方式）请在项目内安装或参考对应文档。' },
       { q: '会拖慢我的 AI 吗？会上传代码吗？', a: '不会。skill 是按需触发的纯 Markdown，零运行时、不联网、不上传任何代码或数据，全程在本地。' },
-      { q: '怎么更新或卸载？', a: '更新：重新运行 npx superpowers-zh 覆盖即可。卸载：npx superpowers-zh --uninstall 清理当前项目；全局安装用 npx superpowers-zh --global --uninstall 清理。' },
+      { q: '怎么更新或卸载？', a: '按你当初的安装方式来，更新后都要重启工具。npx 项目级：在项目里重新运行 npx superpowers-zh 即更新到最新，npx superpowers-zh --uninstall 卸载。npx 全局：npx superpowers-zh --global 更新，npx superpowers-zh --global --uninstall 卸载。Claude Code 插件市场：先 claude plugin marketplace update superpowers-zh，再 claude plugin update superpowers-zh@superpowers-zh；卸载用 claude plugin uninstall superpowers-zh@superpowers-zh。Codex 插件、Gemini 扩展等工具自带的安装方式，按下方「支持工具」里对应工具的文档操作。' },
+      { q: '装了没生效怎么办？', a: '先确认三件事：用的是哪种安装方式；是否最新（npx 安装直接重跑一次即可，插件市场用 claude plugin list 看版本）；装完是否重启并开了新会话。同一个项目里不要用插件市场和 npx 给 Claude Code 各装一份。仍然不行，可以让 diagnosing-superpowers 技能分析出问题的那次会话，它会整理成报告。到 GitHub 提 issue 时请附上：工具名和版本、安装命令、操作系统、你输入了什么、它实际做了什么。' },
     ],
   },
   en: {
     htmlLang: 'en',
     title: 'superpowers-zh · Battle-tested AI coding skills (CN-enhanced)',
-    desc: 'Full Chinese localization of superpowers (250k+ ⭐) plus 4 China-native skills. One npx command installs systematic workflow methodology into 26 AI coding tools.',
+    desc: 'Full Chinese localization of superpowers (300k+ ⭐) plus {cnCount} China-native skills. One npx command installs systematic workflow methodology into {toolCount} AI coding tools.',
     nav: { why: 'Features', install: 'Install', skills: 'Skills', tools: 'Tools', faq: 'FAQ', sponsors: 'Sponsors', learn: 'Learn ↗', github: 'GitHub ↗' },
-    heroBadge: 'superpowers 250k+ ⭐ · Full CN localization + China-native skills',
+    heroBadge: 'superpowers 300k+ ⭐ · Full CN localization + China-native skills',
     heroH1: 'Give your AI coding tools<br>superpowers that <span class="grad">actually ship</span>',
     heroLead: '{n} battle-tested workflow skills — from brainstorming to TDD, systematic debugging to code review.<br>One command auto-detects your tool and installs.',
     heroBtn1: 'Get the command', heroBtn2: 'GitHub',
     stats: ['Skills', 'China-native', 'Tools', 'Version'],
     skipToMain: 'Skip to main content',
-    ogAlt: 'superpowers-zh — battle-tested AI coding skills, Chinese-enhanced; one npx command for 26 AI coding tools',
+    ogAlt: 'superpowers-zh — battle-tested AI coding skills, Chinese-enhanced; one npx command for {toolCount} AI coding tools',
     ogLocale: 'en_US',
-    releaseNote: 'Using {tools}? Update — in earlier versions skills could not invoke one another. Read the full release notes',
     toolDocHint: 'Install guide for {name}',
     whyTitle: 'Why superpowers-zh?',
     whySub: 'Not another prompt-template pack — real engineering methodology that makes AI work properly.',
@@ -582,7 +574,7 @@ const T = {
     cmpTitle: 'After install, AI stops "coding before thinking"',
     cmpBad: '❌ Without', cmpGood: '✅ With superpowers-zh',
     cmpBadPre: 'You: Add bulk export to the users module\nAI: Sure, implementing… (starts coding)\n    export async function exportUsers() { … }\nYou: Wait — wrong format, no paging,\n    it OOMs on large data…',
-    cmpGoodPre: 'You: Add bulk export to the users module\nAI: First, the requirements — what format?\n    What data volume? Paging/streaming?\n    Permission checks? (triggers brainstorming)\n    → plan → TDD → verify → review',
+    cmpGoodPre: 'You: Add bulk export to the users module\nAI: (triggers brainstorming) One question:\n    who exported user data last time, and why?\nYou: Ops, weekly, ~300k rows, for BI\nAI: Here is what I understand — confirm first\n    → plan → TDD → verify → review',
     instTitle: 'Pick your tool, get the command',
     instSub: 'For most tools <code>npx superpowers-zh</code> auto-detects the project and installs; otherwise pass <code>--tool</code>.',
     instLabel: "I'm using",
@@ -596,7 +588,7 @@ const T = {
     skDetail: 'Read docs →',
     tagCn: 'China-native',
     ucTitle: 'Typical use cases', ucSub: 'Each scenario is backed by a set of cooperating skills.',
-    toolsTitle: 'One skill set, 26 tools', toolsSub: 'Switch tools without switching habits — the methodology follows you.',
+    toolsTitle: 'One skill set, {toolCount} tools', toolsSub: 'Switch tools without switching habits — the methodology follows you.',
     faqTitle: 'FAQ',
     sponsorCta: 'Learn more ↗',
     sponsorNote: 'Links above are sponsored links.',
@@ -666,11 +658,11 @@ const T = {
     detailInstall: 'Install this skill set',
     detailSource: 'View source on GitHub ↗',
     features: [
-      { icon: '🧠', t: '20 battle-tested methods', d: 'Not prompt templates — workflow methodology hardened by cross-session adversarial testing, from brainstorming to TDD, debugging and review.' },
-      { icon: '🔌', t: 'Works in 26 tools', d: 'One skill set for Claude Code / Cursor / Codex / Gemini CLI / Windsurf and more. Switch tools, keep your habits.' },
+      { icon: '🧠', t: '{n} battle-tested methods', d: 'Not prompt templates — workflow methodology hardened by cross-session adversarial testing, from brainstorming to TDD, debugging and review.' },
+      { icon: '🔌', t: 'Works in {toolCount} tools', d: 'One skill set for Claude Code / Cursor / Codex / Gemini CLI / Windsurf and more. Switch tools, keep your habits.' },
       { icon: '⚡', t: 'One-command install', d: 'npx superpowers-zh auto-detects your tool and installs. Zero config; restart to take effect.' },
       { icon: '🇨🇳', t: 'China-native skills', d: 'Chinese code-review phrasing, commit conventions, doc typography, and domestic Git platforms (Gitee/Coding/JiHu) — not in upstream.' },
-      { icon: '📖', t: 'Fully localized upstream', d: 'Tracks obra/superpowers (250k+ ⭐); every core skill localized into native Chinese — calibrated, not machine-translated.' },
+      { icon: '📖', t: 'Fully localized upstream', d: 'Tracks obra/superpowers (300k+ ⭐); every core skill localized into native Chinese — calibrated, not machine-translated.' },
       { icon: '🔓', t: 'Zero-dep · MIT', d: 'Pure Markdown skills. No external deps, no network, no code upload. Triggered on demand with zero runtime cost.' },
     ],
     pipeline: [
@@ -689,28 +681,28 @@ const T = {
     ],
     faq: [
       { q: 'Is superpowers-zh free?', a: 'Completely free. MIT-licensed open source, forever, with no paywall or subscription.' },
-      { q: 'Which AI coding tools are supported?', a: '26 tools: Claude Code, Cursor, Windsurf, Codex CLI, Gemini CLI, Kiro, Trae, Qoder, CodeBuddy (Tencent), CodeArts (Huawei), Aider, OpenCode, Qwen Code, Antigravity, DeerFlow, VS Code (Copilot), Copilot CLI, Hermes Agent, Claw Code, OpenClaw, Cline, Kilo Code, Crush, ZCode (Zhipu), DeepSeek Harness, Reasonix.' },
-      { q: 'What makes superpowers-zh unique?', a: 'A fully localized, battle-tested methodology framework for Chinese developers: brainstorming, planning, TDD, debugging, and code-review skills, plus 4 China-native skills (code review / Git workflow / docs / commit conventions), adapted for 26 AI coding tools. MIT-licensed and free forever.' },
-      { q: 'How does it take effect after install?', a: 'npx installs skill files into your tool\'s directory (e.g. .claude/skills/). After restarting your AI tool, it auto-triggers the right skill at the right moment — no manual invocation needed.' },
+      { q: 'Which AI coding tools are supported?', a: '{toolCount} tools: Claude Code, Cursor, Windsurf, Codex CLI, Gemini CLI, Kiro, Trae, Qoder, CodeBuddy (Tencent), CodeArts (Huawei), Aider, OpenCode, Qwen Code, Antigravity, DeerFlow, VS Code (Copilot), Copilot CLI, Hermes Agent, Claw Code, OpenClaw, Cline, Kilo Code, Crush, ZCode (Zhipu), DeepSeek Harness, Reasonix.' },
+      { q: 'What makes superpowers-zh unique?', a: 'A fully localized, battle-tested methodology framework for Chinese developers: brainstorming, planning, TDD, debugging, and code-review skills, plus {cnCount} China-native skills (code review / Git workflow / docs / commit conventions), adapted for {toolCount} AI coding tools. MIT-licensed and free forever.' },
+      { q: 'How does it take effect, and how do I check it works?', a: 'Restart your AI tool and open a new session. npx installs the skills and bootstrap files into your tool\'s directory (e.g. .claude/skills/); the tool loads the bootstrap at startup and then triggers the right skill at the right moment, with no manual invocation. To check: in a new session, say "Let\'s make a react todo list". If it is installed, it asks you questions to work out what you want before writing any code.' },
       { q: 'Can I install once for all projects? (global install)', a: 'Yes. npx superpowers-zh --global installs into the tool\'s user-level directory (e.g. ~/.claude/skills), shared across all projects; you only re-install once to update. Project-level takes precedence, global is the fallback — they coexist. Tools with global support (15 in total, all verified load paths per each tool\'s docs): Claude Code / Codex CLI / Qoder / Windsurf / Qwen Code / OpenClaw / OpenCode / Hermes Agent / CodeBuddy / CodeArts / Crush / ZCode / DeepSeek Harness / Reasonix / TRAE CN; other tools (incl. Gemini / Antigravity, which have their own global methods) should be installed per-project or via their docs.' },
       { q: 'Will it slow my AI down or upload my code?', a: 'No. Skills are on-demand Markdown: zero runtime, no network, no code or data upload — everything stays local.' },
-      { q: 'How do I update or uninstall?', a: 'Update: re-run npx superpowers-zh to overwrite. Uninstall: npx superpowers-zh --uninstall for the current project; npx superpowers-zh --global --uninstall for a global install.' },
+      { q: 'How do I update or uninstall?', a: 'Use the same channel you installed with, and restart the tool afterwards. npx (project): re-run npx superpowers-zh in the project to get the latest; npx superpowers-zh --uninstall to remove. npx (global): npx superpowers-zh --global to update; npx superpowers-zh --global --uninstall to remove. Claude Code plugin marketplace: claude plugin marketplace update superpowers-zh, then claude plugin update superpowers-zh@superpowers-zh; remove with claude plugin uninstall superpowers-zh@superpowers-zh. For a tool\'s own channel (Codex plugin, Gemini extension, and so on), follow that tool\'s guide under Tools below.' },
+      { q: 'It is installed but nothing happens. What now?', a: 'Check three things: which channel you installed with; that it is current (for npx, just re-run it; for the plugin marketplace, check the version in claude plugin list); and that you restarted and opened a new session. Don\'t install it for Claude Code twice in one project (marketplace plus npx). If it still fails, ask the diagnosing-superpowers skill to analyze the session that went wrong; it writes up a report. When opening a GitHub issue, include: tool and version, install command, OS, what you typed, and what it actually did.' },
     ],
   },
   zht: {
     htmlLang: 'zh-Hant',
     title: 'superpowers-zh · AI 編程超能力中文增強版',
-    desc: 'superpowers（250k+ ⭐）完整漢化 + 4 個中國原創 skills，一條 npx 命令為 26 款 AI 編程工具裝上系統化工作方法論。',
+    desc: 'superpowers（300k+ ⭐）完整漢化 + {cnCount} 個中國原創 skills，一條 npx 命令為 {toolCount} 款 AI 編程工具裝上系統化工作方法論。',
     nav: { why: '特性', install: '安裝', skills: 'Skills', tools: '支援工具', faq: 'FAQ', sponsors: '贊助商', learn: '學習 ↗', github: 'GitHub ↗' },
-    heroBadge: 'superpowers 250k+ ⭐ · 完整漢化 + 中國原創',
+    heroBadge: 'superpowers 300k+ ⭐ · 完整漢化 + 中國原創',
     heroH1: '給你的 AI 編程工具<br>裝上<span class="grad">真正會幹活</span>的超能力',
     heroLead: '{n} 個經過實戰驗證的工作方法論 skill —— 從頭腦風暴到 TDD，從系統化除錯到程式碼審查。<br>一條命令，自動識別專案裡的工具並安裝。',
     heroBtn1: '查看安裝命令', heroBtn2: 'GitHub 原始碼',
     stats: ['Skills', '中國原創', '支援工具', '目前版本'],
     skipToMain: '跳到主要內容',
-    ogAlt: 'superpowers-zh —— AI 編程超能力中文增強版，一條 npx 命令為 26 款 AI 編程工具裝上系統化工作方法論',
+    ogAlt: 'superpowers-zh —— AI 編程超能力中文增強版，一條 npx 命令為 {toolCount} 款 AI 編程工具裝上系統化工作方法論',
     ogLocale: 'zh_TW',
-    releaseNote: '{tools} 的使用者請更新 —— 此前版本裡技能之間互相呼叫會失敗。檢視完整更新說明',
     toolDocHint: '{name} 的專屬安裝指南',
     whyTitle: '為什麼選擇 superpowers-zh？',
     whySub: '不是又一套提示詞範本 —— 是讓 AI 真正按工程方法幹活的系統化能力。',
@@ -719,7 +711,7 @@ const T = {
     cmpTitle: '裝上之後，AI 不再「上來就寫」',
     cmpBad: '❌ 沒裝', cmpGood: '✅ 裝了 superpowers-zh',
     cmpBadPre: '你：給使用者模組加個批次匯出功能\nAI：好的，我來實作……（直接開寫）\n    export async function exportUsers() { … }\n你：等等，格式不對，沒分頁，\n    大量資料會 OOM……',
-    cmpGoodPre: '你：給使用者模組加個批次匯出功能\nAI：先理清需求 —— 匯出格式？資料量級？\n    要分頁/串流嗎？要權限校驗嗎？\n    （觸發 brainstorming）\n    → 寫計畫 → TDD → 驗證 → 審查',
+    cmpGoodPre: '你：給使用者模組加個批次匯出功能\nAI：（觸發 brainstorming）先問一句：\n    上次要匯出使用者資料，是誰、拿去做什麼？\n你：營運每週匯一次，幾十萬行，給 BI 用\nAI：我複述一下理解，你確認了再動手\n    → 寫計畫 → TDD → 驗證 → 審查',
     instTitle: '選你的工具，拿到安裝命令',
     instSub: '大多數工具 <code>npx superpowers-zh</code> 會自動識別專案目錄並安裝；識別不出的用 <code>--tool</code> 指定。',
     instLabel: '我用的是',
@@ -733,7 +725,7 @@ const T = {
     skDetail: '查看文件 →',
     tagCn: '中國原創',
     ucTitle: '典型使用場景', ucSub: '每個場景背後都是一組協同工作的 skill。',
-    toolsTitle: '一套 skill，26 款工具通用', toolsSub: '換工具不用換習慣，方法論跟著你走。',
+    toolsTitle: '一套 skill，{toolCount} 款工具通用', toolsSub: '換工具不用換習慣，方法論跟著你走。',
     faqTitle: '常見問題',
     sponsorCta: '了解詳情 ↗',
     sponsorNote: '以上為贊助商推廣連結。',
@@ -775,7 +767,7 @@ const T = {
       benefits: [
         { icon: '📖', t: 'GitHub README 展位', d: '在簡體 / 繁體兩版 README 頂部展示 banner + 介紹文案，覆蓋 GitHub 上的全部訪客。' },
         { icon: '🌐', t: '官網贊助商頁展示', d: '官網贊助商頁展示，導覽列常駐入口，中文 / EN / 繁體三語站點全部覆蓋。' },
-        { icon: '🎯', t: '精準開發者受眾', d: '本專案使用者是正在用 Claude Code / Cursor / Codex 等 26 款 AI 編程工具的開發者 —— 模型與 API 服務的直接買家。' },
+        { icon: '🎯', t: '精準開發者受眾', d: '本專案使用者是正在用 Claude Code / Cursor / Codex 等 {toolCount} 款 AI 編程工具的開發者 —— 模型與 API 服務的直接買家。' },
         { icon: '🎁', t: '專屬優惠碼展示', d: '你的專屬優惠碼 / 福利會在贊助商頁的「福利彙總」表裡單獨列出，方便使用者直接使用。' },
       ],
       ctaTitle: '想出現在這裡？',
@@ -803,11 +795,11 @@ const T = {
     detailInstall: '安裝此 skill',
     detailSource: '在 GitHub 查看原始檔 ↗',
     features: [
-      { icon: '🧠', t: '20 個實戰方法論', d: '不是 prompt 範本，是經過跨會話對抗式壓力測試調優的工作方法論 —— 從頭腦風暴到 TDD、除錯、程式碼審查。' },
-      { icon: '🔌', t: '26 款工具通用', d: '一套 skill，Claude Code / Cursor / Codex / Gemini CLI / Windsurf… 全適配，換工具不用換習慣。' },
+      { icon: '🧠', t: '{n} 個實戰方法論', d: '不是 prompt 範本，是經過跨會話對抗式壓力測試調優的工作方法論 —— 從頭腦風暴到 TDD、除錯、程式碼審查。' },
+      { icon: '🔌', t: '{toolCount} 款工具通用', d: '一套 skill，Claude Code / Cursor / Codex / Gemini CLI / Windsurf… 全適配，換工具不用換習慣。' },
       { icon: '⚡', t: '一條命令安裝', d: 'npx superpowers-zh 自動識別專案裡用的是哪款工具並安裝，零設定，裝完重啟即生效。' },
       { icon: '🇨🇳', t: '中國原創 Skills', d: '中文程式碼審查話術、中文提交規範、中文文件排版、國內 Git 平台（Gitee/Coding/極狐）設定 —— 上游沒有。' },
-      { icon: '📖', t: '完整漢化上游', d: '同步 obra/superpowers（250k+ ⭐），核心 skill 全部中文母語化，不是機翻，是逐條校準。' },
+      { icon: '📖', t: '完整漢化上游', d: '同步 obra/superpowers（300k+ ⭐），核心 skill 全部中文母語化，不是機翻，是逐條校準。' },
       { icon: '🔓', t: '零依賴 · MIT 開源', d: '純 Markdown skill，不引入任何外部依賴、不連網、不上傳程式碼，按需觸發零執行時開銷。' },
     ],
     pipeline: [
@@ -826,12 +818,13 @@ const T = {
     ],
     faq: [
       { q: 'superpowers-zh 是免費的嗎？', a: '完全免費。MIT 協議開源，永久免費，不含任何付費牆或訂閱。' },
-      { q: '支援哪些 AI 編程工具？', a: '共 26 款：Claude Code、Cursor、Windsurf、Codex CLI、Gemini CLI、Kiro、Trae、Qoder、CodeBuddy（騰訊）、CodeArts（華為雲碼道）、Aider、OpenCode、Qwen Code、Antigravity、DeerFlow、VS Code(Copilot)、Copilot CLI、Hermes Agent、Claw Code、OpenClaw、Cline、Kilo Code、Crush、ZCode（智谱）、DeepSeek Harness、Reasonix。' },
-      { q: 'superpowers-zh 有哪些獨特價值？', a: '一套完整中文化的系統工作方法論：從頭腦風暴、規劃、TDD 到除錯、程式碼審查，每個 skill 都是實戰驗證的工作流；並疊加 4 個面向中國開發者的原創 skill（中文程式碼審查 / Git 工作流 / 文件規範 / 提交規範），適配 26 款 AI 編程工具。MIT 協議開源，永久免費。' },
-      { q: '安裝後怎麼生效？', a: 'npx 會把 skill 檔案裝到你專案對應工具的目錄（如 .claude/skills/），重啟 AI 工具後，它會在恰當時機自動觸發相應 skill —— 無需你每次手動呼叫。' },
+      { q: '支援哪些 AI 編程工具？', a: '共 {toolCount} 款：Claude Code、Cursor、Windsurf、Codex CLI、Gemini CLI、Kiro、Trae、Qoder、CodeBuddy（騰訊）、CodeArts（華為雲碼道）、Aider、OpenCode、Qwen Code、Antigravity、DeerFlow、VS Code(Copilot)、Copilot CLI、Hermes Agent、Claw Code、OpenClaw、Cline、Kilo Code、Crush、ZCode（智谱）、DeepSeek Harness、Reasonix。' },
+      { q: 'superpowers-zh 有哪些獨特價值？', a: '一套完整中文化的系統工作方法論：從頭腦風暴、規劃、TDD 到除錯、程式碼審查，每個 skill 都是實戰驗證的工作流；並疊加 {cnCount} 個面向中國開發者的原創 skill（中文程式碼審查 / Git 工作流 / 文件規範 / 提交規範），適配 {toolCount} 款 AI 編程工具。MIT 協議開源，永久免費。' },
+      { q: '安裝後怎麼生效？怎麼確認裝好了？', a: '重啟 AI 工具，開一個新會話。npx 會把 skill 和引導檔案裝進工具對應的目錄（如 .claude/skills/），工具啟動時載入引導，之後會在恰當時機自動觸發相應 skill，無需你每次手動呼叫。確認方法：在新會話裡說「我想做個記帳小程式」，裝好的話它會先問你問題、弄清你想要什麼，而不是直接開始寫程式碼。' },
       { q: '能一次裝好、所有專案都用嗎？（全域安裝）', a: '能。npx superpowers-zh --global 裝到工具的使用者級目錄（如 ~/.claude/skills），所有專案自動共享，更新時只需重裝一次。專案級優先、全域兜底，二者可共存。支援全域的工具（15 款，均為各工具文件確認的載入路徑）：Claude Code / Codex CLI / Qoder / Windsurf / Qwen Code / OpenClaw / OpenCode / Hermes Agent / CodeBuddy / CodeArts / Crush / ZCode / DeepSeek Harness / Reasonix / TRAE CN；其餘工具（含 Gemini / Antigravity，有各自專屬全域方式）請在專案內安裝或參考對應文件。' },
       { q: '會拖慢我的 AI 嗎？會上傳程式碼嗎？', a: '不會。skill 是按需觸發的純 Markdown，零執行時、不連網、不上傳任何程式碼或資料，全程在本機。' },
-      { q: '怎麼更新或解除安裝？', a: '更新：重新執行 npx superpowers-zh 覆蓋即可。解除安裝：npx superpowers-zh --uninstall 清理目前專案；全域安裝用 npx superpowers-zh --global --uninstall 清理。' },
+      { q: '怎麼更新或解除安裝？', a: '按你當初的安裝方式來，更新後都要重啟工具。npx 專案級：在專案裡重新執行 npx superpowers-zh 即更新到最新，npx superpowers-zh --uninstall 解除安裝。npx 全域：npx superpowers-zh --global 更新，npx superpowers-zh --global --uninstall 解除安裝。Claude Code 外掛市集：先 claude plugin marketplace update superpowers-zh，再 claude plugin update superpowers-zh@superpowers-zh；解除安裝用 claude plugin uninstall superpowers-zh@superpowers-zh。Codex 外掛、Gemini 擴充等工具自帶的安裝方式，按下方「支援工具」裡對應工具的文件操作。' },
+      { q: '裝了沒生效怎麼辦？', a: '先確認三件事：用的是哪種安裝方式；是否最新（npx 安裝直接重跑一次即可，外掛市集用 claude plugin list 看版本）；裝完是否重啟並開了新會話。同一個專案裡不要用外掛市集和 npx 給 Claude Code 各裝一份。仍然不行，可以讓 diagnosing-superpowers 技能分析出問題的那次會話，它會整理成報告。到 GitHub 提 issue 時請附上：工具名和版本、安裝指令、作業系統、你輸入了什麼、它實際做了什麼。' },
     ],
   },
 };
@@ -863,6 +856,34 @@ function loadSkills() {
     return order.indexOf(a.group) - order.indexOf(b.group);
   });
   return skills;
+}
+
+// ---- 文案数量：从源头计算，不在三语文案里手写 ----
+// {toolCount} = TOOLS 条目数（audit.sh 卡死它等于 installer 宣称的产品数），
+// {cnCount} = 中国原创分组的 skill 数。{n}（skill 总数）仍在渲染时按需填充。
+// 此前工具数在 T 里手写了 20 处，audit 只覆盖其中标语与 FAQ，标题和特性卡改漏也照样通过。
+function fillCounts(skills) {
+  const map = { toolCount: TOOLS.length, cnCount: skills.filter(s => s.china).length };
+  // 数字能自动算，但紧跟着的枚举清单仍是手写的：数量对不上就构建失败，不让两者各说各话
+  const walk = (o, path) => {
+    for (const k of Object.keys(o)) {
+      const v = o[k];
+      if (v && typeof v === 'object') { walk(v, `${path}.${k}`); continue; }
+      if (typeof v !== 'string') continue;
+      const tools = v.match(/\{toolCount\} (?:款：|tools: )(.+)$/);
+      if (tools) {
+        const n = tools[1].replace(/[。.]$/, '').split(/、|, /).length;
+        if (n !== map.toolCount) throw new Error(`${path}.${k} 枚举了 ${n} 款工具，TOOLS 有 ${map.toolCount} 款`);
+      }
+      const cn = v.match(/\{cnCount\}[^（(]*[（(]([^）)]+)[）)]/);
+      if (cn) {
+        const n = cn[1].split(' / ').length;
+        if (n !== map.cnCount) throw new Error(`${path}.${k} 枚举了 ${n} 个中国原创 skill，实际有 ${map.cnCount} 个`);
+      }
+      o[k] = v.replace(/\{(toolCount|cnCount)\}/g, (_, x) => map[x]);
+    }
+  };
+  walk(T, 'T');
 }
 
 // ---- 多语言配置：新增语言只需往这里加一项 + 写一个 T.<code> 翻译对象 ----
@@ -983,15 +1004,15 @@ function renderLanding(skills, lang) {
     const d = lang === 'en' ? (s.descEn || s.desc) : s.desc;
     return `
       <a class="card" href="skills/${esc(s.name)}.html" data-group="${s.group}" data-name="${esc(s.name)}" data-title="${esc(title)}">
-        <div class="card-head"><h3>${esc(title)}</h3>${s.china ? `<span class="tag tag-cn">${t.tagCn}</span>` : ''}</div>
+        <div class="card-head"><h3${zhCnAttr(lang, lang !== 'en')}>${esc(title)}</h3>${s.china ? `<span class="tag tag-cn">${t.tagCn}</span>` : ''}</div>
         <code class="card-id">${esc(s.name)}</code>
-        <p>${esc(d)}</p>
+        <p${zhCnAttr(lang, lang !== 'en' || !s.descEn)}>${esc(d)}</p>
         <span class="card-more">${t.skDetail}</span>
       </a>`;
   }).join('');
 
   const filters = GROUPS.map((g, i) =>
-    `<button class="chip${i === 0 ? ' active' : ''}" data-filter="${g.id}">${lang === 'zh' ? g.zh : g.en}</button>`).join('');
+    `<button class="chip${i === 0 ? ' active' : ''}" data-filter="${g.id}">${g[lang]}</button>`).join('');
   const modeTag = { auto: '', manual: '（--tool）', global: '（--global）' };
   const toolOpts = TOOLS.map((x, i) => `<option value="${i}">${esc(x.name)}${modeTag[x.mode] || ''}</option>`).join('');
   // 有专属安装文档的工具，pill 直接链过去 —— docs/ 里 22 份指南此前在官网零暴露，
@@ -1002,7 +1023,7 @@ function renderLanding(skills, lang) {
       ? `<a class="tool-pill has-doc" href="${GH_BLOB}/docs/README.${x.doc}.md" target="_blank" rel="noopener" title="${esc(fill(t.toolDocHint, { name: x.name }))}">${inner}<span class="tool-doc" aria-hidden="true">↗</span></a>`
       : `<div class="tool-pill">${inner}</div>`;
   }).join('');
-  const feats = t.features.map(f => `<article class="feat"><div class="feat-icon">${f.icon}</div><h3>${esc(f.t)}</h3><p>${esc(f.d)}</p></article>`).join('');
+  const feats = t.features.map(f => `<article class="feat"><div class="feat-icon">${f.icon}</div><h3>${esc(fill(f.t, { n: total }))}</h3><p>${esc(f.d)}</p></article>`).join('');
   const pipe = t.pipeline.map((p, i) => `<div class="pl-step"><div class="pl-num">${i + 1}</div><div class="pl-body"><b>${esc(p.n)}</b><span>${esc(p.d)}</span></div></div>${i < t.pipeline.length - 1 ? '<div class="pl-arrow">→</div>' : ''}`).join('');
   const ucs = t.usecases.map(u => `<article class="usecase"><span class="uc-tag">${esc(u.tag)}</span><code class="uc-skills">${esc(u.skills)}</code><p>${esc(u.desc)}</p></article>`).join('');
   const faqs = t.faq.map(f => `<details class="faq-item"><summary>${esc(f.q)}</summary><div class="faq-a">${esc(f.a)}</div></details>`).join('');
@@ -1020,7 +1041,7 @@ function renderLanding(skills, lang) {
     </div>
     <a class="release-note" href="${GH_BLOB}/RELEASE-NOTES.zh.md" target="_blank" rel="noopener">
       <span class="rn-ver">v${LATEST.version}</span>
-      <span class="rn-text">${fill(t.releaseNote, { tools: REINSTALL_TOOLS.join(' / ') })}</span>
+      <span class="rn-text">${esc(RELEASE_BANNER[lang])}</span>
       <span class="rn-go" aria-hidden="true">→</span>
     </a>
     <div class="stats">
@@ -1133,7 +1154,21 @@ function renderSponsors(lang) {
       </div>
     </article>`).join('');
 
-  const cards = standard.map(s => `
+  function apixoCard(s) {
+    const modelUrl = s.url.replace('https://apixo.ai/?', 'https://apixo.ai/models/seedream-5-5?');
+    const link = (url, label) => `<a href="${esc(url)}" target="_blank" rel="sponsored nofollow noopener">${esc(label)}</a>`;
+    const cta = { zh: '查看 APIXO 黑五优惠 →', en: 'Explore APIXO Black Friday Deals →', zht: '查看 APIXO 黑五優惠 →' }[lang];
+    let desc = esc(s.desc[lang]).replace('APIXO', link(s.url, 'APIXO')).replace('seedream5.5', link(modelUrl, 'seedream5.5'));
+    desc = desc.replace(/\$0\.014\/(张|張|image)/, '<strong>$&</strong>');
+    desc = desc.replace(/(活动截至北京时间 2026 年 12 月 31 日 23:59|活動截至北京時間 2026 年 12 月 31 日 23:59|Ends December 31, 2026 at 7:59 AM Pacific Time)/, '<strong>$1</strong>');
+    return `<article class="sponsor-card">
+      ${link(s.url, 'APIXO')}
+      <a href="${esc(s.url)}" target="_blank" rel="sponsored nofollow noopener"><img src="/assets/sponsors/${lang === 'en' ? 'apixo-ai-en.jpg' : 'apixo-ai-zh.jpg'}" alt="${esc(s.alt[lang])}" width="450" height="250" class="sponsor-banner" loading="lazy"></a>
+      <p>${desc} ${link(modelUrl, cta)}</p>
+    </article>`;
+  }
+
+  const cards = standard.map(s => s.name.en === 'APIXO' ? apixoCard(s) : `
     <article class="sponsor-card">
       <a class="sc-head" href="${esc(s.url)}" target="_blank" rel="sponsored nofollow noopener">
         <span class="sc-logo"><img src="/assets/sponsors/${s.logo}" alt="" width="36" height="36" loading="lazy"></span>
@@ -1285,7 +1320,7 @@ function skillSchema(skill, lang, t) {
       {
         '@type': 'TechArticle',
         headline: lang === 'en' ? skill.titleEn : skill.title,
-        description: lang === 'zh' ? skill.desc : (skill.descEn || skill.desc),
+        description: lang === 'en' ? (skill.descEn || skill.desc) : skill.desc,
         url: `${base}/skills/${skill.name}`,
         inLanguage: 'zh-CN',                       // 正文一律中文，英文站也是（页面顶部有提示）
         isPartOf: { '@id': base + '/#website' },
@@ -1304,6 +1339,10 @@ function skillSchema(skill, lang, t) {
   });
 }
 
+// skill 标题/简介在非简体界面里可能仍是简体源文（繁体界面全部沿用，英文界面缺 descEn 时回退），
+// 给这些元素单独标 zh-CN，读屏和字体选择才不会按页面语言去读简体字。
+const zhCnAttr = (lang, isSource) => (lang !== 'zh' && isSource ? ' lang="zh-CN"' : '');
+
 // ---- skill 详情(操作文档)页正文 ----
 function renderDetail(skill, lang) {
   const t = T[lang];
@@ -1314,25 +1353,27 @@ function renderDetail(skill, lang) {
   const bodyHtml = renderMarkdown(skill.raw, `${GH_BLOB}/skills/${skill.name}/`, 1);
   const cnNotice = lang === 'en'
     ? '<div class="doc-notice">📖 This skill\'s content is written in Chinese — superpowers-zh is a Chinese-localized toolkit.</div>'
-    : '';
+    : lang === 'zht'
+      ? '<div class="doc-notice">📖 本頁導覽使用繁體中文；技能標題、簡介與正文沿用簡體中文原文，與倉庫同步。</div>'
+      : '';
   const srcUrl = `${GH_BLOB}/skills/${skill.name}/SKILL.md`;
   return `
 <main id="main" class="doc">
   <a class="doc-back" href="../index.html#skills">${t.backToSkills}</a>
   <header class="doc-head">
     <div class="doc-titles">
-      <h1>${esc(title)}</h1>
+      <h1${zhCnAttr(lang, lang !== 'en')}>${esc(title)}</h1>
       <code>${esc(skill.name)}</code>
       ${skill.china ? `<span class="tag tag-cn">${t.tagCn}</span>` : ''}
     </div>
-    <p class="doc-lead">${esc(lang === 'zh' ? skill.desc : (skill.descEn || skill.desc))}</p>
+    <p class="doc-lead"${zhCnAttr(lang, lang !== 'en' || !skill.descEn)}>${esc(lang === 'en' ? (skill.descEn || skill.desc) : skill.desc)}</p>
     <div class="doc-actions">
       <div class="cmd-out doc-cmd" data-copy="npx superpowers-zh"><code>$ npx superpowers-zh</code><button class="copy-btn">${t.copy}</button></div>
       <a class="btn btn-ghost" href="${srcUrl}" target="_blank" rel="noopener">${t.detailSource}</a>
     </div>
   </header>
   ${cnNotice}
-  <article class="doc-body">${bodyHtml}</article>
+  <article class="doc-body" lang="zh-CN">${bodyHtml}</article>
   <a class="doc-back" href="../index.html#skills">${t.backToSkills}</a>
 </main>
 <script>window.__I18N__={copy:${JSON.stringify(t.copy)},copied:${JSON.stringify(t.copied)}};</script>`;
@@ -1341,6 +1382,11 @@ function renderDetail(skill, lang) {
 // ---- 构建 ----
 function build() {
   const skills = loadSkills();
+  fillCounts(skills);
+  for (const g of GROUPS) {
+    const missing = LANGS.filter(l => !g[l.code]).map(l => l.code);
+    if (missing.length) throw new Error(`GROUPS「${g.id}」缺少语言标签：${missing.join('/')}`);
+  }
   rmSync(DIST, { recursive: true, force: true });
   mkdirSync(join(DIST, 'assets'), { recursive: true });
   mkdirSync(join(DIST, 'skills'), { recursive: true });
@@ -1406,15 +1452,17 @@ function build() {
     desc: '你访问的页面不存在或已被移动。',
     extraHead: '<meta name="robots" content="noindex">\n',
     pageClean: '', pageFile: '',
-    body: `<main id="main" class="doc" style="max-width:640px;margin:0 auto;padding:80px 20px;text-align:center">
-  <div style="font-size:64px;font-weight:800;letter-spacing:2px;opacity:.85">404</div>
-  <h1 style="margin:12px 0 8px">这个页面找不到了</h1>
-  <p style="opacity:.75;margin:0 0 28px">链接可能已过期或被移动。下面几个入口也许是你要找的：</p>
-  <p style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
-    <a class="btn" href="/">返回首页</a>
-    <a class="btn" href="/#skills">浏览全部 Skill</a>
-    <a class="btn" href="/#install">安装命令</a>
+    body: `<main id="main" class="doc nf">
+  <div class="nf-code">404</div>
+  <h1>这个页面找不到了</h1>
+  <p class="nf-lead">链接可能已过期或被移动。下面几个入口也许是你要找的：</p>
+  <p class="nf-links">
+    <a class="btn btn-primary" href="/">返回首页</a>
+    <a class="btn btn-ghost" href="/#skills">浏览全部 Skill</a>
+    <a class="btn btn-ghost" href="/#install">安装命令</a>
   </p>
+  <p class="nf-alt" lang="en">Page not found. <a href="/en/">Go to the English home page</a></p>
+  <p class="nf-alt" lang="zh-Hant">找不到這個頁面。<a href="/zh-Hant/">前往繁體中文首頁</a></p>
 </main>`,
   }));
 
@@ -1427,7 +1475,7 @@ function build() {
   // 问「superpowers-zh 是什么、怎么装」，助手就来抓。它现在得爬 66 个页面才能拼出
   // 全貌，多数情况下只抓首页就走，于是回答里缺一半信息。
   // llms.txt（llmstxt.org 约定）给它一份「一次读完就懂」的索引；llms-full.txt 直接
-  // 把 21 个 SKILL.md 正文拼全，让它不用逐页爬。
+  // 把所有 SKILL.md 正文拼全，让它不用逐页爬。
   // Cloudflare 的「面向代理的 Markdown」是同一件事的付费版（Pro 套餐），这里自己做。
   // 注意：robots.txt 必须放行这两个文件 —— 上面那份是 Allow: / ，已覆盖。
   const skillLine = s => `- [${s.title}](${SITE_URL}/skills/${s.name}): ${s.desc.replace(/\s+/g, ' ').slice(0, 180)}`;
@@ -1435,7 +1483,7 @@ function build() {
   const llms = [
     '# superpowers-zh',
     '',
-    '> Anthropic superpowers 的中文增强 fork：21 个塑造 AI 编程助手行为的 skill（16 个译自上游 + 5 个本 fork 新增，其中 4 个为中国特色），一条 npx 命令适配 26 款 IDE / CLI。',
+    `> obra/superpowers 的中文增强 fork：${skills.length} 个塑造 AI 编程助手行为的 skill，含 ${skills.filter(s => s.china).length} 个中国特色 skill，一条 npx 命令适配 ${TOOLS.length} 款 IDE / CLI。`,
     '',
     '安装（自动检测当前项目使用的工具）：',
     '',
@@ -1451,7 +1499,7 @@ function build() {
     'npm：https://www.npmjs.com/package/superpowers-zh',
     '全文（所有 skill 正文）：' + SITE_URL + '/llms-full.txt',
     '',
-    '从这里开始：[使用 Superpowers · 引导](' + SITE_URL + '/skills/using-superpowers) —— 它说明其余 19 个 skill 各自何时触发。',
+    `从这里开始：[使用 Superpowers · 引导](${SITE_URL}/skills/using-superpowers) —— 它说明如何查找和调用其余 ${skills.filter(s => s.name !== 'using-superpowers').length} 个 skill。`,
     '',
   ];
   for (const g of GROUPS) {
@@ -1508,6 +1556,15 @@ function build() {
   };
   const ldCount = validateLd(DIST);
 
+  // 漏填的占位符或缺键的文案（模板里变成 undefined）同样不会报错，只会原样上线。
+  // 只查站点自有文案页（skill 正文可能合法含 {name} 之类示例），并去掉无 type 的内联 <script>：
+  // 前端 i18n 模板（如 {name}）是交给 app.js 在浏览器里填的。
+  for (const f of [...LANGS.flatMap(l => [`${l.dir}index.html`, `${l.dir}sponsors.html`]), 'llms.txt', '404.html']) {
+    const text = readFileSync(join(DIST, f), 'utf8').replace(/<script>[\s\S]*?<\/script>/g, '');
+    const bad = text.match(/\{(?:toolCount|cnCount|n|name|tools)\}|>undefined<|\bundefined (?:款|tools|个|個)/);
+    if (bad) throw new Error(`${f} 含未填充的文案：${bad[0]}`);
+  }
+
   // 收集所有生成页面里的内联 <script> 内容，算 SHA-256 作为 CSP hash 白名单。
   // 本站脚本由本生成器产出（可信），用 hash 即可严格禁用 'unsafe-inline'/'unsafe-eval'
   // 而不误伤自有内联脚本——注入的外来脚本则被 CSP 拦截。
@@ -1518,6 +1575,8 @@ function build() {
       if (ent.isDirectory()) { collectScriptHashes(p); continue; }
       if (!ent.name.endsWith('.html')) continue;
       const html = readFileSync(p, 'utf8');
+      // 下方 CSP 的 style-src 不放行内联样式：style="" 上线后静默失效（404 页曾因此整页错位）
+      if (/<[^>]+\sstyle="/.test(html)) throw new Error(`${p} 含 style="" 属性，会被 CSP 拦截，请改用 styles.css 里的类`);
       for (const m of html.matchAll(/<script>([\s\S]*?)<\/script>/g)) {
         scriptHashes.add("'sha256-" + createHash('sha256').update(m[1], 'utf8').digest('base64') + "'");
       }

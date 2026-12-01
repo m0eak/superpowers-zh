@@ -1,7 +1,7 @@
 ---
 name: requesting-code-review
 description: 完成任务、实现重要功能或合并前使用，用于验证工作成果是否符合要求
-version: "1.0.0"
+version: "1.9.1"
 license: MIT
 metadata:
   hermes:
@@ -57,7 +57,7 @@ HEAD_SHA=$(git rev-parse HEAD)
 
 你：让我在继续之前请求代码审查。
 
-BASE_SHA=$(git log --oneline | grep "Task 1" | head -1 | awk '{print $1}')
+BASE_SHA=$(git log --oneline | grep "Task 1" | head -1 | cut -d' ' -f1)
 HEAD_SHA=$(git rev-parse HEAD)
 
 [派遣代码审查子代理]

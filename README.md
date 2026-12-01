@@ -2,7 +2,7 @@
 
 🌐 **简体中文** | [繁體中文](README.zh-Hant.md) | [English (upstream)](https://github.com/obra/superpowers)
 
-> 🦸 **superpowers（250k+ ⭐）完整汉化 + 4 个中国原创 skills** — 让 Claude Code / Copilot CLI / Hermes Agent / Cursor / Windsurf / Kiro / Gemini CLI / Qoder 等 **26 款 AI 编程工具**真正会干活。从头脑风暴到代码审查，从 TDD 到调试，每个 skill 都是经过实战验证的工作方法论。
+> 🦸 **superpowers（300k+ ⭐）完整汉化 + 4 个中国原创 skills** — 让 Claude Code / Copilot CLI / Hermes Agent / Cursor / Windsurf / Kiro / Gemini CLI / Qoder 等 **26 款 AI 编程工具**真正会干活。从头脑风暴到代码审查，从 TDD 到调试，每个 skill 都是经过实战验证的工作方法论。
 
 Chinese community edition of [superpowers](https://github.com/obra/superpowers) — 21 skills across 26 AI coding tools, including full translations and China-specific development skills.
 
@@ -12,7 +12,7 @@ Chinese community edition of [superpowers](https://github.com/obra/superpowers) 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](https://makeapullrequest.com)
 
-> 📖 **免费配套学习** → [从零学会 AI 编程](https://aiolaola.com/?utm_source=github&utm_campaign=superpowers)（182 节）＋ [从零构建 AI 智能体](https://aiolaola.com/course/ai-agent?utm_source=github&utm_campaign=superpowers)（40 节）：两门免费实操课 + 实战社区，superpowers 装好后配上方法论效率翻倍（站上共 13 门课、648 节，**全部 ¥0**——另有 AI 绘画 / 写小说 / 漫剧 / 量化 / DeepSeek / 深度专注 等）
+> 📖 **免费配套学习** → [从零学会 AI 编程](https://aiolaola.com/?utm_source=github&utm_campaign=superpowers)（182 节）＋ [从零构建 AI 智能体](https://aiolaola.com/course/ai-agent?utm_source=github&utm_campaign=superpowers)（40 节）：两门免费实操课 + 实战社区，superpowers 装好后配上方法论效率翻倍（站上共 14 门课、700 节，**全部 ¥0**——另有 大模型原理 / AI 绘画 / 写小说 / 漫剧 / 量化 / DeepSeek / 深度专注 等）
 >
 > 🌍 Also available in [English](https://aiolaola.com/en?utm_source=github&utm_campaign=superpowers) · [日本語](https://aiolaola.com/ja?utm_source=github&utm_campaign=superpowers) · [Español](https://aiolaola.com/es?utm_source=github&utm_campaign=superpowers) · [한국어](https://aiolaola.com/ko?utm_source=github&utm_campaign=superpowers) · [繁體中文](https://aiolaola.com/zh-Hant?utm_source=github&utm_campaign=superpowers)
 
@@ -40,6 +40,23 @@ Chinese community edition of [superpowers](https://github.com/obra/superpowers) 
 
 <hr>
 
+<table>
+<tr>
+<td width="25%">
+  <a href="https://apixo.ai/zh?utm_source=github&utm_medium=sponsorship&utm_campaign=superpowers&utm_content=logo" target="_blank">
+    <img src="assets/sponsors/apixo-ai-card-450x250.png" alt="APIXO AI: 一站式 AI 视频制作与多模态创作平台 | 黑五特惠" width="100%">
+  </a>
+</td>
+<td width="75%" valign="middle">
+
+**[APIXO AI](https://apixo.ai/zh?utm_source=github&utm_medium=sponsorship&utm_campaign=superpowers&utm_content=brand_mention)：一站式 AI 视频制作与多模态创作平台**
+全方位赋能日常效率与创意工作流，支持 4K 超清视频生成、Seedream 5.5 电影感出图（低至 $0.014/张起）及 Suno 音乐创作。
+全面支持 **[MCP 协议一键集成](https://apixo.ai/zh/mcp?utm_source=github&utm_medium=sponsorship&utm_campaign=superpowers&utm_content=mcp_page)**，国内开发者免海外卡即开即用。黑五专属福利全面开启！
+🔥 **[立即查看 APIXO 黑五特惠活动，最高立省 40% →](https://apixo.ai/zh/deals/black-friday?utm_source=github&utm_medium=sponsorship&utm_campaign=superpowers&utm_content=black_friday)**
+
+</td>
+</tr>
+</table>
 <table>
 <tr>
 <td width="25%">
@@ -74,20 +91,7 @@ Chinese community edition of [superpowers](https://github.com/obra/superpowers) 
 </td>
 </tr>
 </table>
-<table>
-<tr>
-<td width="25%" align="center">
-  <a href="https://sidrune.ai/register?source=github&campaign=superpowers&promo=superpowers&aff=RQHWKAMQLX2S">
-    <img src="assets/sponsors/logo-sidrune-ai.png" alt="Sidrune AI —— 一个入口，接入并管理全球主流 AI 模型" width="100%">
-  </a>
-</td>
-<td width="75%" valign="middle">
 
-感谢 [Sidrune AI](https://sidrune.ai/register?source=github&campaign=superpowers&promo=superpowers&aff=RQHWKAMQLX2S) 赞助本项目！一个入口，接入并管理全球主流 AI 模型。Sidrune AI 面向个人开发者、技术团队与企业，通过统一 API 接入并管理全球主流 AI 模型；通过多线路动态调度提升可用性，模型表现、响应时间与费用透明可查。根据不同模型与线路，API 调用成本较官方或基准价格可降低 **40%—98%**。🎁 **通过[此链接](https://sidrune.ai/register?source=github&campaign=superpowers&promo=superpowers&aff=RQHWKAMQLX2S)注册即可获得 $3 API 额度！**
-
-</td>
-</tr>
-</table>
 <table>
 <tr>
 <td width="25%">
@@ -102,26 +106,15 @@ Chinese community edition of [superpowers](https://github.com/obra/superpowers) 
 </td>
 </tr>
 </table>
-<table>
-<tr>
-<td width="25%">
-  <a href="https://www.infistar.cc/register?aff=PDVTM2VS&ref_source=link">
-    <img src="assets/sponsors/infistar.jpg" alt="Infistar.cc 无限星河 —— 全模型 API 服务，一个 API Key 接入 Claude、ChatGPT、Gemini、Kimi、GLM、DeepSeek，价格低至官方渠道 1 折" width="100%">
-  </a>
-</td>
-<td width="75%" valign="middle">
 
-感谢 [Infistar.cc 无限星河](https://www.infistar.cc/register?aff=PDVTM2VS&ref_source=link) 赞助并为 superpowers-zh 用户提供模型服务支持！无限星河提供高可用模型通道与多节点冗余，一个 API Key 接入 Claude、ChatGPT、Gemini、Kimi、GLM、DeepSeek 等模型，价格低至官方渠道 **1 折**，并适配 Claude Code、Codex、Cursor、Windsurf、Kiro 等 AI 编程工具。🎁 **通过[此链接](https://www.infistar.cc/register?aff=PDVTM2VS&ref_source=link)注册并完成首次调用，即可领取 5 美元等值测试额度！**
 
-</td>
-</tr>
-</table>
+
 
 ---
 
 ## 这是什么？
 
-[superpowers](https://github.com/obra/superpowers) 是目前最火的 AI 编程 skills 框架（250k+ stars），为 AI 编程工具提供**系统化的工作方法论**。
+[superpowers](https://github.com/obra/superpowers) 是目前最火的 AI 编程 skills 框架（300k+ stars），为 AI 编程工具提供**系统化的工作方法论**。
 
 **superpowers-zh** 在完整翻译的基础上，新增了面向中国开发者的特色 skills。
 
@@ -156,7 +149,7 @@ AI：在开始实现之前，我需要了解几个关键问题：
 
 | 维度 | superpowers（英文上游） | superpowers-zh（中文增强版） |
 |------|----------------------|---------------------------|
-| ⭐ Star 数 | 250k+ | — |
+| ⭐ Star 数 | 300k+ | — |
 | 📦 Skills 总数 | 15 | **21**（15 翻译 + 4 国产原创 + 2 上游历史保留） |
 | 🌐 语言 | 英文 | 中文（技术术语保留英文） |
 | 🤖 **支持工具** | **6 款**：Claude Code / Cursor / Codex / OpenCode / Copilot CLI / Gemini CLI | **26 款**：上述 6 款 + Hermes Agent / Trae / Kiro / Qwen Code / OpenClaw / Claw Code / Antigravity / DeerFlow / VS Code / Windsurf / Aider / Qoder / CodeBuddy（腾讯） / CodeArts（华为云码道） / Cline / Kilo Code / Crush / ZCode（智谱）/ DeepSeek Harness / Reasonix |
@@ -168,7 +161,7 @@ AI：在开始实现之前，我需要了解几个关键问题：
 | 🇨🇳 中文文档规范 | 无 | 中文排版 + 中英混排规则 + 告别机翻味 |
 | ➕ MCP 服务器构建 | 无 | 独立 `mcp-builder` skill |
 | ➕ 工作流执行器 | 无 | 独立 `workflow-runner` skill（多角色 YAML 编排） |
-| ➕ 翻译 skill 内的增量 | — | 仅 2 处，均在正文显式标注「本节是 superpowers-zh 的增量内容」：`executing-plans` 的「常见异常处理」、`using-superpowers` 的「中国特色技能路由」。**上游各节均为逐节翻译，不被改动**；audit 会强制未标注的增量报错 |
+| ➕ 翻译 skill 内的增量 | — | `using-superpowers` 保留显式标注的「中国特色技能路由」；`brainstorming` 补充「你看着办 / 你定吧」不等于跳过流程的中文语境说明，依据与 eval 范围见 v1.8.0 更新日志。`executing-plans` 原有「常见异常处理」已于 v1.7.14 删除，避免与上游内联执行流程冲突。 |
 | 🔄 版本跟进 | 独立迭代 | **同步上游 + 国产增量叠加** |
 | 🤝 接受新 skill PR | 一般不接受（原文：*"we don't generally accept contributions of new skills"*） | 欢迎 PR（中国开发者痛点优先） |
 | 💬 社区 | Discord | 微信公众号「AI不止语」+ 微信群 + QQ 群 |
@@ -312,32 +305,32 @@ claude plugin uninstall superpowers-zh@superpowers-zh    # 卸载
 >
 > superpowers-zh 是一个完整 plugin，包含：`skills/`（21 个能力）+ `hooks/`（SessionStart 钩子，让 skill 在合适时机自动触发）+ `CLAUDE.md` / `GEMINI.md` 等 bootstrap 引导文件 + 4 套 plugin manifest（Claude Code / Cursor / Codex / Marketplace）。
 >
-> **下面的 `cp -r skills` 命令只复制 skills 目录**，不会自动配置 hooks、不会生成 bootstrap 引导。结果：skills 物理上存在，但 AI 不会在合适时机自动调用，需要你每次手动喊 "use brainstorming skill" 之类。
+> **下面的命令只复制 skill 文件**，不会自动配置 hooks 或生成 bootstrap。是否原生发现 skill、是否还需引导或配置，取决于工具；请按下方专属指南完成配置并在新会话验收，不能仅凭文件存在就判断已生效。
 >
-> **强烈推荐用方式一 `npx superpowers-zh`** —— 它会一键处理 skills 复制 + bootstrap 生成 + hooks 配置 + 工具特定适配。仅在 npx 不可用（极端无网络环境）时才退到手动。
+> **强烈推荐用方式一 `npx superpowers-zh`** —— 它会按工具处理 skills 复制、所需的 bootstrap / hooks 和工具特定适配。仅在 npx 不可用（极端无网络环境）时才退到手动。
 
 ```bash
 # 克隆仓库
 git clone https://github.com/jnMetaCode/superpowers-zh.git
 
 # 复制 skills 到你的项目（选择你使用的工具）
-cp -r superpowers-zh/skills /your/project/.claude/skills      # Claude Code / Copilot CLI
-cp -r superpowers-zh/skills /your/project/.hermes/skills      # Hermes Agent
-cp -r superpowers-zh/skills /your/project/.cursor/skills      # Cursor
-cp -r superpowers-zh/skills /your/project/.codex/skills       # Codex CLI
-cp -r superpowers-zh/skills /your/project/.kiro/skills        # Kiro
-cp -r superpowers-zh/skills /your/project/skills/custom       # DeerFlow 2.0
-cp -r superpowers-zh/skills /your/project/.trae/rules         # Trae
-cp -r superpowers-zh/skills /your/project/.agents        # Antigravity
-cp -r superpowers-zh/skills /your/project/.github/superpowers # VS Code (Copilot)
-cp -r superpowers-zh/skills /your/project/skills              # OpenClaw
-cp -r superpowers-zh/skills /your/project/.windsurf/skills   # Windsurf
-cp -r superpowers-zh/skills /your/project/.gemini/skills     # Gemini CLI
-cp -r superpowers-zh/skills /your/project/.aider/skills      # Aider
-cp -r superpowers-zh/skills /your/project/.opencode/skills   # OpenCode
-cp -r superpowers-zh/skills /your/project/.qwen/skills       # Qwen Code
-cp -r superpowers-zh/skills /your/project/.claw/skills       # Claw Code（Rust 版）
-cp -r superpowers-zh/skills /your/project/.qoder/skills      # Qoder（阿里 AI IDE）
+mkdir -p /your/project/.claude/skills && cp -R superpowers-zh/skills/. /your/project/.claude/skills/ # Claude Code / Copilot CLI
+mkdir -p /your/project/.hermes/skills && cp -R superpowers-zh/skills/. /your/project/.hermes/skills/ # Hermes Agent
+mkdir -p /your/project/.cursor/skills && cp -R superpowers-zh/skills/. /your/project/.cursor/skills/ # Cursor
+mkdir -p /your/project/.agents/skills && cp -R superpowers-zh/skills/. /your/project/.agents/skills/ # Codex CLI
+mkdir -p /your/project/.kiro/skills && cp -R superpowers-zh/skills/. /your/project/.kiro/skills/ # Kiro
+mkdir -p /your/project/skills/custom && cp -R superpowers-zh/skills/. /your/project/skills/custom/ # DeerFlow 2.0
+mkdir -p /your/project/.trae/skills && cp -R superpowers-zh/skills/. /your/project/.trae/skills/ # Trae
+mkdir -p /your/project/.agents/skills && cp -R superpowers-zh/skills/. /your/project/.agents/skills/ # Antigravity
+mkdir -p /your/project/.github/superpowers && cp -R superpowers-zh/skills/. /your/project/.github/superpowers/ # VS Code (Copilot)
+mkdir -p /your/project/skills && cp -R superpowers-zh/skills/. /your/project/skills/ # OpenClaw
+mkdir -p /your/project/.windsurf/skills && cp -R superpowers-zh/skills/. /your/project/.windsurf/skills/ # Windsurf
+mkdir -p /your/project/.gemini/skills && cp -R superpowers-zh/skills/. /your/project/.gemini/skills/ # Gemini CLI
+mkdir -p /your/project/.aider/skills && cp -R superpowers-zh/skills/. /your/project/.aider/skills/ # Aider
+mkdir -p /your/project/.opencode/skills && cp -R superpowers-zh/skills/. /your/project/.opencode/skills/ # OpenCode
+mkdir -p /your/project/.qwen/skills && cp -R superpowers-zh/skills/. /your/project/.qwen/skills/ # Qwen Code
+mkdir -p /your/project/.claw/skills && cp -R superpowers-zh/skills/. /your/project/.claw/skills/ # Claw Code（Rust 版）
+mkdir -p /your/project/.qoder/skills && cp -R superpowers-zh/skills/. /your/project/.qoder/skills/ # Qoder（阿里 AI IDE）
 ```
 
 ### 方式四：在配置文件中引用
@@ -348,11 +341,11 @@ cp -r superpowers-zh/skills /your/project/.qoder/skills      # Qoder（阿里 AI
 |------|---------|------|
 | Claude Code | `CLAUDE.md` | 项目根目录 |
 | Copilot CLI | `CLAUDE.md` | 与 Claude Code 共用插件格式 |
-| Hermes Agent | `HERMES.md` 或 `.hermes.md` | 项目根目录，安装时自动生成 |
+| Hermes Agent | `AGENTS.md` + `.hermes/skills/` | 项目级生成 AGENTS.md；还需登记 skills.external_dirs，全局安装及详情见 [Hermes 指南](docs/README.hermes.md) |
 | Kiro | `.kiro/steering/superpowers-zh.md`（索引，`inclusion: always`）+ `.kiro/skills/` | steering 每轮常驻，故只放索引 |
 | DeerFlow 2.0 | `skills/custom/*/SKILL.md` | 字节跳动开源 SuperAgent，自动发现自定义 skills |
-| Trae | `.trae/rules/project_rules.md` | 项目级规则 |
-| Antigravity | `GEMINI.md` 或 `AGENTS.md` | 项目根目录 |
+| Trae | `.trae/rules/superpowers-zh.md` + `.trae/skills/` | 安装器生成项目级 bootstrap，skill 文件独立存放 |
+| Antigravity | `.agents/rules.md` + `.agents/skills/` | 安装器生成引导规则，不覆盖已有 GEMINI.md / AGENTS.md |
 | VS Code | `.github/copilot-instructions.md` | Copilot 自定义指令 |
 | Cursor | `.cursor/rules/*.md` | 项目级规则目录 |
 | OpenClaw | `skills/*/SKILL.md` | 工作区级 skills 目录，自动发现 |
@@ -360,7 +353,6 @@ cp -r superpowers-zh/skills /your/project/.qoder/skills      # Qoder（阿里 AI
 | Gemini CLI | `.gemini/skills/*/SKILL.md` | 项目级 skills 目录 |
 | Aider | `.aider/skills/*/SKILL.md` | 项目级 skills 目录 |
 | OpenCode | `.opencode/skills/*/SKILL.md` | 项目级 skills 目录 |
-| Hermes Agent | `.hermes/skills/*/SKILL.md` | 项目级 skills 目录 |
 | Qwen Code | `.qwen/skills/*/SKILL.md` + `QWEN.md` | skills 自动发现；QWEN.md 是官方分层记忆的默认上下文文件 |
 | Claw Code | `.claw/skills/*/SKILL.md` | Rust 版 CLI agent，兼容 Claude Code 的 SKILL.md 格式 |
 | Qoder | `.qoder/skills/*/SKILL.md` + `.qoder/rules/superpowers-zh.md` | 阿里 AI IDE，自动生成 `trigger: always_on` 的 bootstrap rule |
@@ -391,9 +383,15 @@ npx superpowers-zh@latest --uninstall
 | `--uninstall` | 卸载当前目录下的 superpowers-zh |
 | `--help` / `--version` | 帮助 / 版本 |
 
+> **版本号怎么看？** 旧安装的 skill 可能仍标记 `1.0.0`；v1.9.1 起技能版本随发行版同步，旧安装请重新执行更新命令。`npx superpowers-zh --version` 显示本次运行的安装器版本，也不代表项目此前安装的技能版本。按安装方式核对与更新，见[版本号与安装内容核对](docs/VERSIONING.md)。
+
 ---
 
+SDD 生成英文简报、报告或提交信息时，见[中文产出配置与排查](docs/SDD-LANGUAGE.md)。
+
 ## 贡献
+
+原生 Hermes / Muse / Antigravity / Devin 渠道及 Codex 发布工具的候选版本状态，见[原生插件与发布验收](docs/NATIVE-PLUGINS.md)。这些新增渠道尚待真实会话验收，不能把 manifest 检查通过当成集成已完成。
 
 欢迎参与！翻译改进、新增 skills、Bug 修复都可以。
 
@@ -480,7 +478,17 @@ MIT License — 自由使用，商业或个人均可。
 
 ## 📌 最近更新
 
-> 🆕 **v1.7.12 更新亮点** —— **通过 Claude Code 插件市场安装的用户请更新**（此前技能之间互相调用会失败）：
+**已发布 v1.8.0：同步上游 v7.0.0。** 本版重写 brainstorming，并修复 hook、执行账本与官网显示问题。
+
+- **需求澄清**：开放式提问、分块复述；书面设计由 builder check 检查。中文「你看着办」不等于允许跳过流程。
+- **执行可靠性**：静默成功的测试正常记账，保留用户已有的 workspace `.gitignore`，修正 Windows hook 和路径处理。
+- **官网体验**：修正繁体文案、提示块显示、浅色主题代码块和手机横向溢出。
+
+完整变更、eval 范围及更新说明见 [v1.8.0 Release Notes](RELEASE-NOTES.zh.md)。旧安装的 `1.0.0` 字段不能用于判断发行版，见[版本核对指南](docs/VERSIONING.md)。
+
+### v1.7.12 历史修复
+
+> 以下保留 v1.7.12 的历史修复说明；相关修复已包含在后续版本中：
 >
 > - 🐛 **插件模式下跨技能调用全部失败**（[#124](https://github.com/jnMetaCode/superpowers-zh/issues/124)）—— 正文照抄了上游的 `superpowers:` 前缀，而本插件叫 `superpowers-zh`，于是 `Skill("superpowers:systematic-debugging")` 返回 Unknown skill。32 处已改为**裸技能名**（两种分发模式都能解析）
 > - 🐛 **Crush 在 Windows 上装错目录** —— 官方是 `%LOCALAPPDATA%\crush\skills`，我们两个平台都装 `~/.config`。文档早写对了，代码没跟上

@@ -1,7 +1,7 @@
 ---
 name: systematic-debugging
 description: 遇到任何 bug、测试失败或异常行为时使用，在提出修复方案之前执行
-version: "1.0.0"
+version: "1.9.1"
 license: MIT
 metadata:
   hermes:
@@ -93,11 +93,11 @@ metadata:
    ```bash
    # 第 1 层：工作流
    echo "=== Secrets available in workflow: ==="
-   echo "IDENTITY: ${IDENTITY:+SET}${IDENTITY:-UNSET}"
+   echo "IDENTITY: $([ -n "${IDENTITY:-}" ] && echo SET || echo UNSET)"
 
    # 第 2 层：构建脚本
    echo "=== Env vars in build script: ==="
-   env | grep IDENTITY || echo "IDENTITY not in environment"
+   printenv IDENTITY >/dev/null 2>&1 && echo "IDENTITY in environment" || echo "IDENTITY not in environment"
 
    # 第 3 层：签名脚本
    echo "=== Keychain state: ==="

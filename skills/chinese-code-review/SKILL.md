@@ -1,7 +1,7 @@
 ---
 name: chinese-code-review
 description: 中文 review 沟通参考——话术模板、分级标注（必须修复/建议修改/仅供参考）、国内团队常见反模式应对。仅在用户显式 /chinese-code-review 时调用，不要根据上下文自动触发。
-version: "1.0.0"
+version: "1.9.1"
 license: MIT
 metadata:
   hermes:
@@ -58,7 +58,7 @@ metadata:
 原因：攻击者可以通过 name 参数注入 `'; DROP TABLE users; --`。
 
 建议：使用参数化查询：
-  db.query('SELECT * FROM users WHERE name = $1', [name])
+  db.query('SELECT * FROM users WHERE name = ?', [name])
 
 参考：https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html
 ```

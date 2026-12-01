@@ -173,10 +173,19 @@ hdr "Category 3: 上游对齐"
 if ! ensure_upstream; then
   warn "无法访问 upstream，跳过对齐检查（CI 上请确保有网络）"
 else
+  # Exceptions bind exact reviewed upstream/fork content, not unrestricted paths.
+  if ! FORK_AUDIT_ALLOWANCES=$(node scripts/audit-fork-allowances.mjs); then
+    bad "已审核 fork 差异失效：内容或声明变化，必须重新核对"
+    FORK_AUDIT_ALLOWANCES='{}'
+  fi
+  export FORK_AUDIT_ALLOWANCES
+  fork_allowance() {
+    node -e 'const e = JSON.parse(process.env.FORK_AUDIT_ALLOWANCES)[process.argv[1]] || {}; const v = e[process.argv[2]]; if (v === undefined) process.exit(1); console.log(v);' "$1" "$2"
+  }
   # 3a. Hooks 3 文件 + cursor manifest
   for f in hooks/session-start hooks/hooks.json hooks/run-hook.cmd hooks/hooks-cursor.json; do
     d=$(diff <(git show upstream/main:$f 2>/dev/null) "$f" 2>/dev/null | wc -l | tr -d ' ')
-    if [ "$d" = "0" ]; then ok; else bad "Hooks 漂移: $f ($d 行)"; fi
+    if [ "$d" = "0" ] || [ "$(fork_allowance "$f" runtime)" = "true" ]; then ok; else bad "Hooks 漂移: $f ($d 行)"; fi
   done
 
   # 3b. Brainstorm scripts 3 文件
@@ -197,7 +206,7 @@ else
            skills/executing-plans/scripts/task-start \
            skills/executing-plans/scripts/task-done; do
     d=$(diff <(git show upstream/main:$f 2>/dev/null) "$f" 2>/dev/null | wc -l | tr -d ' ')
-    if [ "$d" = "0" ]; then ok; else bad "运行时文件漂移: $f ($d 行) —— 应与上游逐字一致: git show upstream/main:$f > $f"; fi
+    if [ "$d" = "0" ] || [ "$(fork_allowance "$f" runtime)" = "true" ]; then ok; else bad "运行时文件漂移: $f ($d 行) —— 应与上游逐字一致: git show upstream/main:$f > $f"; fi
   done
 
   # 3c. 15 翻译 skill 结构层级（H1-H4 标题数）
@@ -241,6 +250,8 @@ else
     # "0\n0"，后续整数比较直接报错、检查静默失效。用 `; true` 只吞退出码。
     declared=$(grep -c "$FORK_MARK" "skills/$s/SKILL.md" 2>/dev/null; true)
     declared=${declared:-0}
+    reviewed_delta=$(fork_allowance "skills/$s/SKILL.md" headingDelta || echo 0)
+    declared=$((declared + reviewed_delta))
     delta=$((our - up))
     if [ "$delta" = "$declared" ]; then
       ok
@@ -312,6 +323,7 @@ else
       const pat = /(--[a-z][a-z0-9-]{2,}|\$\{?[A-Z_]{3,}\}?|[\w./-]+\.(?:sh|js|mjs|md|json|py|ts|html)\b|scripts\/[\w-]+)/g;
       let allow = {};
       try { allow = JSON.parse(fs.readFileSync(".upstream-sync.json", "utf8")).identifierAllow || {}; } catch {}
+      for (const [f, e] of Object.entries(JSON.parse(process.env.FORK_AUDIT_ALLOWANCES || "{}"))) { allow[f] = [...(allow[f] || []), ...(e.identifiers || [])]; }
       const files = execSync("git ls-tree -r --name-only upstream/main skills").toString().split("\n")
         .filter(f => f.endsWith(".md") && fs.existsSync(f));
       const out = [];
@@ -460,11 +472,13 @@ check_count .claude-plugin/marketplace.json '等 [0-9]+ 款工具'      'marketp
 check_count .cursor-plugin/plugin.json      '等 [0-9]+ 款工具'      'cursor manifest'
 
 # ── 官网（三语言） ──
-check_count site/build.mjs '[0-9]+ 款 AI 编程工具装上'   '官网简体标语'
-check_count site/build.mjs '[0-9]+ 款 AI 編程工具裝上'   '官网繁體標語'
-check_count site/build.mjs '共 [0-9]+ 款：'              '官网 FAQ 枚举'
-check_count site/build.mjs 'into [0-9]+ AI coding tools' '官网英文标语'
-check_count site/build.mjs '^      \{ q: .Which AI coding tools are supported.*[0-9]+ tools:' '官网英文 FAQ'
+# 官网文案的工具数由 {toolCount} = TOOLS 条目数生成（下方结构性检查卡死条目数），
+# FAQ 枚举清单的条数由 build.mjs 构建期断言。这里只防有人重新手写数字。
+# bookDesc 是三卷书的介绍（书中教程覆盖的工具数），不是本项目支持的工具数，排除。
+site_literal=$(grep -nE "[0-9]+ (款 AI 编程工具|款 AI 編程工具|款工具通用|AI coding tools|tools'|tools: )|共 [0-9]+ 款：" site/build.mjs | grep -v 'bookDesc:' || true)
+if [ -z "$site_literal" ]; then ok; else
+  bad "官网文案手写了工具数，应改用 {toolCount}：$(echo "$site_literal" | head -1 | cut -c1-80)"
+fi
 
 # ── 结构性检查：README 工具表的实际行数 ──
 rows=$(awk '/^### 🤖 支持 [0-9]+ 款主流/,/^> 运行 `npx/' README.md | grep -cE '^\| \[')
@@ -523,6 +537,21 @@ if command -v npm >/dev/null 2>&1 && npm_versions=$(npm view superpowers-zh vers
   fi
 else
   warn "无法查询 npm（离线？）—— 跳过发布一致性检查"
+fi
+
+# 文档里「固定版本」示例引用的 tag 必须真实存在：v1.7.11–v1.7.13 发到了 npm 却没打 tag，
+# OpenCode 文档的示例一直写着 #v1.7.13，照抄就是 npm error。
+pinned_tags=$(grep -rhoE 'superpowers-zh\.git#v[0-9]+\.[0-9]+\.[0-9]+' "$ROOT/docs" "$ROOT/.opencode" "$ROOT/README.md" "$ROOT/README.zh-Hant.md" 2>/dev/null | sed 's/.*#//' | sort -u)
+if [ -n "$pinned_tags" ]; then
+  if remote_tags=$(git -C "$ROOT" ls-remote --tags origin 2>/dev/null); then
+    for t in $pinned_tags; do
+      if echo "$remote_tags" | grep -q "refs/tags/${t}$"; then ok; else
+        bad "文档引用的版本 tag ${t} 在 origin 上不存在 —— 照抄固定版本的写法会安装失败（改成已存在的 tag，或补打 git tag ${t}）"
+      fi
+    done
+  else
+    warn "无法访问 origin（离线？）—— 跳过文档 tag 引用检查"
+  fi
 fi
 
 hdr "dot 流程图节点/边一致性"
