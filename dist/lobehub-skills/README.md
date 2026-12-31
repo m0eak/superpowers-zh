@@ -20,28 +20,28 @@ https://github.com/m0eak/superpowers-zh/blob/main/dist/lobehub-skills/SKILL.md
 https://github.com/m0eak/superpowers-zh/blob/main/dist/lobehub-skills/<name>/SKILL.md
 ```
 
-生成时间：2026-12-26  来源：superpowers-zh@5e34c74  共 21 个。
+生成时间：2026-12-31  来源：superpowers-zh@fa618f3  共 21 个。
 
 | skill | version | 资源 |
 |---|---|---|
-| brainstorming | 1.9.1+lobe.2026-12-26 | builder-check-prompt.md, scripts/frame-template.html, scripts/helper.js, scripts/server.cjs, scripts/start-server.sh, scripts/stop-server.sh, visual-companion.md |
-| chinese-code-review | 1.9.1+lobe.2026-12-26 | — |
-| chinese-commit-conventions | 1.9.1+lobe.2026-12-26 | — |
-| chinese-documentation | 1.9.1+lobe.2026-12-26 | — |
-| chinese-git-workflow | 1.9.1+lobe.2026-12-26 | — |
-| diagnosing-superpowers | 1.9.1+lobe.2026-12-26 | prompts/analyst-common.md, prompts/cost-and-time.md, prompts/plan-adherence.md, prompts/quality-evidence.md, prompts/repeated-work.md, prompts/request-conflicts.md, prompts/scrub-audit.md, prompts/scrub.md, prompts/similar-session.md, prompts/skill-timeline.md, prompts/stumbles.md, references/context-safety.md, references/github-issues.md, references/redaction-policy.md, references/session-discovery.md, templates/bundle-README.md, templates/case.md, templates/issue.md, templates/report.md |
-| dispatching-parallel-agents | 1.9.1+lobe.2026-12-26 | — |
-| executing-plans | 1.9.1+lobe.2026-12-26 | scripts/task-done, scripts/task-start |
-| finishing-a-development-branch | 1.9.1+lobe.2026-12-26 | — |
-| mcp-builder | 1.9.1+lobe.2026-12-26 | — |
-| receiving-code-review | 1.9.1+lobe.2026-12-26 | — |
-| requesting-code-review | 1.9.1+lobe.2026-12-26 | code-reviewer.md |
-| subagent-driven-development | 1.9.1+lobe.2026-12-26 | implementer-prompt.md, re-review-prompt.md, references/example-workflow.md, references/final-review.md, references/finishing.md, references/fix-loop.md, references/preflight-and-resuming.md, references/report-handling.md, scripts/review-package, scripts/sdd-repo, scripts/sdd-workspace, scripts/task-brief, task-reviewer-prompt.md |
-| systematic-debugging | 1.9.1+lobe.2026-12-26 | condition-based-waiting-example.ts, condition-based-waiting.md, defense-in-depth.md, find-polluter.sh, root-cause-tracing.md |
-| test-driven-development | 1.9.1+lobe.2026-12-26 | writing-good-tests.md |
-| using-git-worktrees | 1.9.1+lobe.2026-12-26 | — |
-| using-superpowers | 1.9.1+lobe.2026-12-26 | references/antigravity-tools.md, references/claude-code-tools.md, references/codex-tools.md, references/copilot-tools.md, references/gemini-tools.md, references/hermes-tools.md, references/muse-tools.md, references/pi-tools.md, references/qoder-tools.md |
-| verification-before-completion | 1.9.1+lobe.2026-12-26 | — |
-| workflow-runner | 1.9.1+lobe.2026-12-26 | — |
-| writing-plans | 1.9.1+lobe.2026-12-26 | — |
-| writing-skills | 1.9.1+lobe.2026-12-26 | anthropic-best-practices.md, examples/CLAUDE_MD_TESTING.md, graphviz-conventions.dot, persuasion-principles.md, references/bulletproofing.md, references/discovery.md, references/flowcharts.md, references/skill-template.md, render-graphs.js, testing-skills-with-subagents.md |
+| brainstorming | 1.9.1+lobe.2026-12-31 | builder-check-prompt.md, scripts/frame-template.html, scripts/helper.js, scripts/server.cjs, scripts/start-server.sh, scripts/stop-server.sh, visual-companion.md |
+| chinese-code-review | 1.9.1+lobe.2026-12-31 | — |
+| chinese-commit-conventions | 1.9.1+lobe.2026-12-31 | — |
+| chinese-documentation | 1.9.1+lobe.2026-12-31 | — |
+| chinese-git-workflow | 1.9.1+lobe.2026-12-31 | — |
+| diagnosing-superpowers | 1.9.1+lobe.2026-12-31 | prompts/analyst-common.md, prompts/cost-and-time.md, prompts/plan-adherence.md, prompts/quality-evidence.md, prompts/repeated-work.md, prompts/request-conflicts.md, prompts/scrub-audit.md, prompts/scrub.md, prompts/similar-session.md, prompts/skill-timeline.md, prompts/stumbles.md, references/context-safety.md, references/github-issues.md, references/redaction-policy.md, references/session-discovery.md, templates/bundle-README.md, templates/case.md, templates/issue.md, templates/report.md |
+| dispatching-parallel-agents | 1.9.1+lobe.2026-12-31 | — |
+| executing-plans | 1.9.1+lobe.2026-12-31 | scripts/task-done, scripts/task-start |
+| finishing-a-development-branch | 1.9.1+lobe.2026-12-31 | — |
+| mcp-builder | 1.9.1+lobe.2026-12-31 | — |
+| receiving-code-review | 1.9.1+lobe.2026-12-31 | — |
+| requesting-code-review | 1.9.1+lobe.2026-12-31 | code-reviewer.md |
+| subagent-driven-development | 1.9.1+lobe.2026-12-31 | implementer-prompt.md, re-review-prompt.md, references/example-workflow.md, references/final-review.md, references/finishing.md, references/fix-loop.md, references/preflight-and-resuming.md, references/report-handling.md, scripts/review-package, scripts/sdd-repo, scripts/sdd-workspace, scripts/task-brief, task-reviewer-prompt.md |
+| systematic-debugging | 1.9.1+lobe.2026-12-31 | condition-based-waiting-example.ts, condition-based-waiting.md, defense-in-depth.md, find-polluter.sh, root-cause-tracing.md |
+| test-driven-development | 1.9.1+lobe.2026-12-31 | writing-good-tests.md |
+| using-git-worktrees | 1.9.1+lobe.2026-12-31 | — |
+| using-superpowers | 1.9.1+lobe.2026-12-31 | references/antigravity-tools.md, references/claude-code-tools.md, references/codex-tools.md, references/copilot-tools.md, references/gemini-tools.md, references/hermes-tools.md, references/muse-tools.md, references/pi-tools.md, references/qoder-tools.md |
+| verification-before-completion | 1.9.1+lobe.2026-12-31 | — |
+| workflow-runner | 1.9.1+lobe.2026-12-31 | — |
+| writing-plans | 1.9.1+lobe.2026-12-31 | — |
+| writing-skills | 1.9.1+lobe.2026-12-31 | anthropic-best-practices.md, examples/CLAUDE_MD_TESTING.md, graphviz-conventions.dot, persuasion-principles.md, references/bulletproofing.md, references/discovery.md, references/flowcharts.md, references/skill-template.md, render-graphs.js, testing-skills-with-subagents.md |
